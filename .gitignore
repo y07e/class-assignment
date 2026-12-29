@@ -1,0 +1,17 @@
+# 학생 정보가 실수로 올라가지 않도록 모두 막고, 아래 파일만 허용한다
+*
+!.gitignore
+!README.md
+!build.mjs
+!반편성.html
+!index.html
+!src/
+!src/core.js
+!src/io.js
+!src/ui.js
+!src/style.css
+!src/index.html
+!test/
+!test/core.test.mjs
+!test/seeds-a.test.mjs
+!test/seeds-b.test.mjs

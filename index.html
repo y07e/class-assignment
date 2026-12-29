@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nzhKq/JZUFh0lpxhj07MvzCfj5oCSuvjIt5+C6JV884='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
+<style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #e39a00;outline-offset:2px}
+.btn{border:1px solid #9fb0c1;background:var(--paper);border-radius:6px;padding:7px 14px;font-weight:600}.btn:hover{border-color:var(--plate);color:var(--plate)}
+.btn.main{background:var(--plate);border-color:var(--plate);color:#fff}.btn.main:hover{background:var(--plate-d)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.text{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+input:not([type=checkbox]),select{border:1px solid #9fb0c1;border-radius:6px;padding:7px 10px;background:#fff;min-width:0}input[type=checkbox]{width:17px;height:17px;accent-color:var(--plate);margin:0;flex:none}
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:14px 28px 0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top h1{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+nav{display:flex;gap:30px;margin-top:12px;overflow-x:auto}nav button{border:0;background:none;padding:8px 0 11px;font-weight:600;color:var(--sub);border-bottom:4px solid transparent;white-space:nowrap}nav button[aria-current=page]{color:var(--plate);border-color:var(--plate)}nav button:disabled{opacity:.45;cursor:not-allowed}
+main{padding:26px 28px 60px;max-width:1720px;margin:auto}.narrow{max-width:980px;margin:auto}
+h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}h3{font-size:17px;font-weight:700}.sub{color:var(--sub)}.lead{margin-top:6px;max-width:44em}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar .push{margin-left:auto}.gap{margin-top:18px}.gap2{margin-top:32px}
+.drop{border:2px dashed #8fa6bc;background:var(--paper);border-radius:10px;padding:38px 24px;text-align:center;margin-top:22px}.drop.over{border-color:var(--plate);background:#f1f7fd}.drop .bar{justify-content:center;margin-top:16px}
+.signs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.plate{background:var(--plate);color:#fff;border-radius:3px;font-weight:800;letter-spacing:-.01em;position:relative;font-variant-numeric:tabular-nums}.signs .plate{padding:7px 17px;font-size:21px}
+.scroll{overflow:auto;background:var(--paper);border:1px solid var(--line);max-height:66vh}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 11px;text-align:left;border-bottom:1px solid #e4eaf0;white-space:nowrap}thead th{position:sticky;top:0;background:#f3f6f9;font-weight:700;z-index:1}td.n,th.n{text-align:right}tbody tr.pick{cursor:pointer}tbody tr.pick:hover{background:#f1f7fd}td.warn{background:#fff0c2;font-weight:700}
+.rules{background:var(--paper);border:1px solid var(--line);padding:0 20px}.rules label{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e4eaf0;align-items:flex-start}.rules label:last-child{border:0}.rules input{margin-top:3px}.rules b{display:block}
+.fields{display:flex;gap:14px;flex-wrap:wrap}.field{display:grid;gap:4px;font-weight:600;font-size:14px}.field input,.field select{font-weight:400;font-size:15px}.reduce{display:flex;gap:10px;flex-wrap:wrap}.reduce input{width:66px}
+.board{display:grid;grid-template-columns:repeat(var(--c),minmax(146px,1fr));background:var(--paper);border:1px solid var(--line);overflow-x:auto;margin-top:16px;padding-top:14px}
+.room{border-right:1px solid var(--line);min-width:0}.room:last-child{border:0}.sign{padding:0 10px 12px;text-align:center}.sign .plate{display:block;font-size:25px;padding:7px 0;line-height:1.25}.sign .plate:before,.sign .plate:after{content:"";position:absolute;top:-14px;width:2px;height:14px;background:#9aa9b8;left:22%}.sign .plate:after{left:auto;right:22%}.sign small{font-size:14px;color:var(--sub);display:block;margin-top:6px}
+.kid{display:flex;width:100%;align-items:center;gap:7px;border:0;border-top:1px solid #edf1f5;background:none;padding:4px 9px;text-align:left;min-height:31px}.kid:hover{background:#f1f7fd}.kid .no{color:var(--sub);font-size:13px;width:18px;text-align:right;font-variant-numeric:tabular-nums}.kid .nm{font-weight:600}.kid .tags{margin-left:auto;display:flex;gap:2px}.kid.bad{background:#fbe3e0}.kid.hit{background:var(--mark)}.kid:disabled{color:inherit;cursor:default}
+.tag{font-size:11.5px;line-height:17px;min-width:17px;text-align:center;border-radius:3px;background:#dfe7ee;color:#33465a;padding:0 2px;font-weight:700}
+.state{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}.state b{font-size:17px}.good{color:var(--ok)}.badc{color:var(--red)}
+.issues{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line)}.issues li{display:grid;grid-template-columns:52px 150px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid #e4eaf0}.issues li:last-child{border:0}.lv{font-weight:800}
+.seg{display:inline-flex;border:1px solid #9fb0c1;border-radius:6px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:7px 15px;font-weight:600}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100vw - 28px));max-height:88vh;color:inherit;box-shadow:0 18px 60px rgb(20 40 70/.32)}dialog::backdrop{background:rgb(20 35 55/.5)}.dlg{padding:24px 26px}.dlg h2{font-size:21px}.dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}.checks{display:flex;gap:10px 20px;flex-wrap:wrap}.checks label{display:flex;gap:7px;align-items:center}
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.targets button{border:1px solid #9fb0c1;background:#fff;border-radius:6px;padding:7px;font-weight:700}.targets button small{display:block;font-weight:400}.targets button[aria-pressed=true]{border-color:var(--plate);box-shadow:inset 0 0 0 2px var(--plate)}
+.notes{max-height:190px;overflow:auto;background:#fff7dc;padding:10px 14px 10px 30px;margin:14px 0 0}.err{color:var(--red);font-weight:600;min-height:1.5em;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:5}#toast.on{opacity:1}
+#print{display:none}
+@media(max-width:720px){header{padding-inline:16px}main{padding:20px 16px 50px}.issues li{grid-template-columns:52px 1fr}.issues li span:last-child{grid-column:1/-1}h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{@page{size:A4;margin:14mm}:root{background:#fff}header,main,#toast,dialog{display:none!important}#print{display:block}#print section{break-after:page}#print section:last-child{break-after:auto}#print h2{text-align:center;font-size:20pt;margin-bottom:5mm}#print .pair{display:flex;gap:9mm;align-items:flex-end}#print table{font-size:10.5pt;width:auto}#print .names{flex:0 0 88mm}#print .sums{flex:1;min-width:0}#print th,#print td{border:1px solid #333;padding:0 1.5mm;height:7.3mm;text-align:center;position:static;background:none;line-height:1.25}#print .sums td:last-child{white-space:normal}}
+</style></head><body>
+<header><div class="top"><h1 id="title"></h1><button class="btn" data-act="load">작업 불러오기</button><button class="btn" data-act="save" id="save">작업 저장</button></div><nav aria-label="진행 단계"></nav></header>
+<main></main><dialog id="dlg"></dialog><div id="toast" role="status"></div><div id="print"></div>
+<input type="file" id="file" accept=".xlsx,.csv,.txt" hidden><input type="file" id="work" accept=".ban" hidden>
+<script>
+"use strict";
+/* ===== 편성 엔진 (화면과 무관한 계산) ===== */
+const CATS=[['multi','다문화'],['korean','한국어 지원'],['special','특수교육'],['care','건강·생활 지원']];
+const DEFAULT_OPTS=()=>({classes:9,seed:1,reduce:[],rules:{twin:true,name:true,multi:true,support:true,school:true,small:true},twinChoice:{}});
+const ko=(a,b)=>String(a).localeCompare(String(b),'ko');
+const byName=(a,b)=>ko(a.name,b.name)||ko(a.birth,b.birth)||String(a.no).localeCompare(String(b.no),'ko',{numeric:true});
+const nameKey=n=>n.normalize('NFC').replace(/\s/g,'').replace(/[\(\[]?[A-Za-z0-9]+[\)\]]?$/,'')||n;
+const splitCodes=s=>String(s||'').split(/[,\/;·\s]+/).filter(Boolean);
+const YES=/^(o|ㅇ|○|◯|●|y|yes|v|✓|✔|1|예|네|해당|쌍둥이)$/i;
+const reduceOf=(o,c)=>Number(o.reduce[c])||0;
+
+function twinGroups(S){
+  const m=new Map(),out=[];
+  S.forEach((s,i)=>{const t=String(s.twin||'').trim();if(t&&!YES.test(t)){const k='기호:'+t;m.has(k)||m.set(k,[]);m.get(k).push(i);}});
+  for(const[k,v]of m)if(v.length>1)out.push({key:k,members:v,sure:true});
+  const inSure=new Set(out.flatMap(g=>g.members)),c=new Map();
+  S.forEach((s,i)=>{if(inSure.has(i)||!s.birth||!s.school)return;const k=[s.name[0],s.birth,s.school].join('|');c.has(k)||c.set(k,[]);c.get(k).push(i);});
+  for(const[k,v]of c)if(v.length>1)out.push({key:'후보:'+k,members:v,sure:v.every(i=>YES.test(String(S[i].twin||'').trim()))});
+  return out;
+}
+/* 떨어뜨릴 짝(sep)과 함께 둘 짝(tog) */
+function buildPairs(S,o){
+  const sep=[],tog=[],all=(v,f)=>{for(let x=0;x<v.length;x++)for(let y=x+1;y<v.length;y++)f(v[x],v[y]);};
+  const g=new Map();
+  S.forEach((s,i)=>new Set(splitCodes(s.sep)).forEach(k=>{g.has(k)||g.set(k,[]);g.get(k).push(i);}));
+  for(const[k,v]of g)all(v,(a,b)=>sep.push({a,b,kind:'분리',label:'분리 '+k}));
+  if(o.rules.twin)for(const t of twinGroups(S)){const ch=o.twinChoice[t.key]||'sep';if(ch==='no')continue;all(t.members,(a,b)=>(ch==='same'?tog:sep).push({a,b,kind:'쌍둥이',label:'쌍둥이'}));}
+  if(o.rules.name){const m=new Map();S.forEach((s,i)=>{const k=nameKey(s.name);m.has(k)||m.set(k,[]);m.get(k).push(i);});for(const v of m.values())all(v,(a,b)=>sep.push({a,b,kind:'동명이인',label:'동명이인'}));}
+  return{sep,tog};
+}
+function schoolGroups(S){const m=new Map();S.forEach((s,i)=>{if(!s.school)return;m.has(s.school)||m.set(s.school,[]);m.get(s.school).push(i);});return new Map([...m].sort((a,b)=>ko(a[0],b[0])));}
+const isSmall=(n,o)=>o.rules.small&&n<2*o.classes;
+
+/* 최초 배열: 소규모 학교 묶음 → 큰 학교 가나다순 순환 배정 */
+function initialDeal(S,o){
+  const C=o.classes,cls=new Array(S.length).fill(-1),v=Array.from({length:C},(_,c)=>reduceOf(o,c));
+  const rot=Array.from({length:C},(_,k)=>(k+o.seed-1)%C),put=(i,c)=>{cls[i]=c;v[c]++;};
+  let ptr=0;
+  const least=()=>{let b=-1,bk=0;for(let k=0;k<C;k++){const p=(ptr+k)%C,c=rot[p];if(b<0||v[c]<v[b]){b=c;bk=p;}}ptr=(bk+1)%C;return b;};
+  const fixed=i=>S[i].fix>=1&&S[i].fix<=C;
+  S.forEach((s,i)=>{if(fixed(i))put(i,s.fix-1);});
+  const groups=[...schoolGroups(S).values()].map(g=>g.slice().sort((a,b)=>byName(S[a],S[b])));
+  const none=S.map((s,i)=>i).filter(i=>!S[i].school);if(none.length)groups.push(none);
+  for(const g of groups)if(isSmall(g.length,o)){
+    const units=[];
+    if(g.length<=3)units.push(g);else{let p=0;while(p<g.length){const k=g.length-p===3?3:2;units.push(g.slice(p,p+k));p+=k;}}
+    for(const u of units){const f=u.find(fixed),c=f!=null?S[f].fix-1:least();u.forEach(i=>{if(cls[i]<0)put(i,c);});}
+  }
+  for(const g of groups)if(!isSmall(g.length,o)){
+    const q=g.filter(i=>cls[i]<0);
+    for(let p=0;p<q.length;p+=C){
+      const part=q.slice(p,p+C);
+      const use=part.length===C?rot:rot.slice().sort((a,b)=>v[a]-v[b]||rot.indexOf(a)-rot.indexOf(b)).slice(0,part.length).sort((a,b)=>rot.indexOf(a)-rot.indexOf(b));
+      part.forEach((i,k)=>put(i,use[k]));
+    }
+  }
+  return cls;
+}
+function rng(seed){let a=(seed*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+
+/* 기준에 어긋난 부분을 맞바꾸며 조정. 가중치 크기가 곧 우선순위 */
+function solve(S,o,attempt=0){
+  const n=S.length,C=o.classes,R=o.rules,init=initialDeal(S,o),cls=init.slice(),rand=rng(o.seed+attempt*1000);
+  const W={hard:1e9,twin:1e7,size:1e5,cat:3e3,school:100};
+  const{sep,tog}=buildPairs(S,o),adj=S.map(()=>[]);
+  sep.forEach(p=>{const w=p.kind==='분리'?W.hard:W.twin;adj[p.a].push([p.b,w]);adj[p.b].push([p.a,w]);});
+  tog.forEach(p=>{adj[p.a].push([p.b,-W.twin]);adj[p.b].push([p.a,-W.twin]);});
+  const v=Array.from({length:C},(_,c)=>reduceOf(o,c));
+  const cats=CATS.map(([k])=>({k,on:k==='multi'?R.multi:R.support,n:new Array(C).fill(0)})).filter(x=>x.on);
+  const sg=[...schoolGroups(S).values()],sOf=new Array(n).fill(-1);
+  const sch=sg.map((g,x)=>{g.forEach(i=>sOf[i]=x);const N=g.length,mean=N/C;let f;
+    if(isSmall(N,o))f=N===1?()=>0:N<=3?k=>k===0||k===N?0:6:k=>k===0||k===2?0:k===1?6:k===3?1:(k-2)*4;
+    else f=R.school?k=>(k-mean)*(k-mean):()=>0;
+    return{f,n:new Array(C).fill(0)};});
+  cls.forEach((c,i)=>{v[c]++;cats.forEach(q=>{if(S[i][q.k])q.n[c]++;});if(sOf[i]>=0)sch[sOf[i]].n[c]++;});
+  const place=(i,c)=>((S[i].fix&&S[i].fix-1!==c)?W.hard:0)+((S[i].avoid||[]).includes(c+1)?W.hard:0);
+  const delta=(i,d)=>{const c=cls[i];if(c===d)return 0;let x=place(i,d)-place(i,c);
+    for(const[j,w]of adj[i]){if(cls[j]===c)x-=w;else if(cls[j]===d)x+=w;}
+    x+=2*W.size*(v[d]-v[c]+1);
+    for(const q of cats)if(S[i][q.k])x+=2*W.cat*(q.n[d]-q.n[c]+1);
+    if(sOf[i]>=0){const{f,n:k}=sch[sOf[i]];x+=W.school*(f(k[c]-1)-f(k[c])+f(k[d]+1)-f(k[d]));}
+    return x+(d!==init[i])-(c!==init[i]);};
+  const apply=(i,d)=>{const c=cls[i];v[c]--;v[d]++;for(const q of cats)if(S[i][q.k]){q.n[c]--;q.n[d]++;}if(sOf[i]>=0){const k=sch[sOf[i]].n;k[c]--;k[d]++;}cls[i]=d;};
+  const trySwap=(i,j,lim)=>{const c=cls[i],d=cls[j];if(c===d)return null;let x=delta(i,d);apply(i,d);x+=delta(j,c);if(lim(x)){apply(j,c);return x;}apply(i,c);return null;};
+  let cur=0,best=0,bestCls=cls.slice();
+  const keep=()=>{if(cur<best-1e-3){best=cur;bestCls=cls.slice();}};
+  const descend=()=>{let go=true;while(go){go=false;for(let i=0;i<n;i++){
+    for(let d=0;d<C;d++){const x=delta(i,d);if(x<-1e-3){apply(i,d);cur+=x;go=true;}}
+    for(let j=i+1;j<n;j++){const x=trySwap(i,j,x=>x<-1e-3);if(x!=null){cur+=x;go=true;}}}}keep();};
+  if(n){descend();
+    const N=300000,T0=400,T1=.3;
+    for(let round=0;round<2;round++){for(let t=0;t<N;t++){const T=T0*Math.pow(T1/T0,t/N),i=rand()*n|0,ok=x=>x<=0||rand()<Math.exp(-x/T);
+      if(rand()<.15){const d=rand()*C|0,x=delta(i,d);if(d!==cls[i]&&ok(x)){apply(i,d);cur+=x;keep();}}
+      else{const x=trySwap(i,rand()*n|0,ok);if(x!=null){cur+=x;keep();}}}
+    descend();}}
+  return{cls:bestCls,cost:best,moved:bestCls.filter((c,i)=>c!==init[i]).length};
+}
+function numberAll(S,C){for(let c=1;c<=C;c++)S.filter(s=>s.cls===c).sort(byName).forEach((s,k)=>s.num=k+1);}
+/* 출발점을 달리해 여러 번 찾고 가장 좋은 결과를 쓴다 */
+function assign(S,o){let r=null;for(let a=0;a<8;a++){const x=solve(S,o,a);if(!r||x.cost<r.cost)r=x;}S.forEach((s,i)=>s.cls=r.cls[i]+1);numberAll(S,o.classes);return r;}
+
+/* 점검: 엔진과 별개로 결과만 보고 다시 셈 */
+function check(S,o){
+  const out=[],C=o.classes,add=(level,rule,text,key,ids=[])=>out.push({level,rule,text,key:rule+'|'+key,ids});
+  if(!S.length||S.some(s=>!s.cls))return out;
+  const nm=s=>`${s.name}(${s.school||'출신교 없음'})`,{sep,tog}=buildPairs(S,o);
+  sep.forEach(p=>{const a=S[p.a],b=S[p.b];if(a.cls===b.cls)add('위반',p.kind==='분리'?'분리 배정':p.kind,`${nm(a)}·${nm(b)} 학생이 같은 ${a.cls}반입니다.`,a.id+'-'+b.id,[a.id,b.id]);});
+  tog.forEach(p=>{const a=S[p.a],b=S[p.b];if(a.cls!==b.cls)add('위반','쌍둥이 같은 반 희망',`${nm(a)}·${nm(b)} 학생이 다른 반입니다.`,a.id+'-'+b.id,[a.id,b.id]);});
+  S.forEach(s=>{if(s.fix&&s.cls!==s.fix)add('위반','지정 반',`${nm(s)} 학생은 ${s.fix}반 지정인데 ${s.cls}반입니다.`,s.id,[s.id]);
+    if((s.avoid||[]).includes(s.cls))add('위반','제외 반',`${nm(s)} 학생이 피해야 할 ${s.cls}반에 있습니다.`,s.id,[s.id]);});
+  const cnt=f=>Array.from({length:C},(_,c)=>S.filter(s=>s.cls===c+1&&f(s)).length),gap=a=>Math.max(...a)-Math.min(...a);
+  const sz=cnt(()=>true).map((k,c)=>k+reduceOf(o,c));
+  if(gap(sz)>1)add('위반','학급 인원',`반별 인원 차이가 ${gap(sz)}명입니다(인원 감축 반영 기준).`,'gap'+gap(sz));
+  CATS.forEach(([k,label])=>{if(!(k==='multi'?o.rules.multi:o.rules.support))return;const g=gap(cnt(s=>s[k]));if(g>1)add('확인',label+' 배분',`반별 ${label} 학생 수 차이가 ${g}명입니다.`,'gap'+g);});
+  for(const[name,g]of schoolGroups(S)){const a=cnt(s=>s.school===name);
+    if(isSmall(g.length,o)){
+      if(g.length===1){add('참고','소규모 학교',`${name}은(는) 신입생이 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
+      if(g.length<=3&&a.filter(Boolean).length>1)add('확인','소규모 학교',`${name} ${g.length}명이 한 반에 모이지 못했습니다.`,name+'split',g.map(i=>S[i].id));
+      else g.forEach(i=>{if(a[S[i].cls-1]===1)add('확인','소규모 학교',`${nm(S[i])} 학생이 ${S[i].cls}반에 혼자입니다.`,name+S[i].id,[S[i].id]);});
+      if(g.length>3&&Math.max(...a)>3)add('확인','소규모 학교',`${name} 학생이 한 반에 ${Math.max(...a)}명 모여 있습니다.`,name+'many'+Math.max(...a));
+    }else if(o.rules.school&&gap(a)>1)add('확인','출신교 배분',`${name}의 반별 인원 차이가 ${gap(a)}명입니다.`,name+gap(a));}
+  const lv={위반:0,확인:1,참고:2};return out.sort((a,b)=>lv[a.level]-lv[b.level]);
+}
+/* 확정 뒤 추가 배정: 기존 반·번호는 그대로, 끝번호 부여 */
+function addLate(S,o,s){
+  let best=null;const T=S.concat(s),before=new Set(check(S,o).map(x=>x.key));
+  for(let c=1;c<=o.classes;c++){s.cls=c;const bad=check(T,o).filter(x=>x.level==='위반'&&x.rule!=='학급 인원'&&!before.has(x.key)).length;
+    const m=S.filter(x=>x.cls===c),k=[bad,m.length+reduceOf(o,c-1),CATS.reduce((a,[q])=>a+(s[q]?m.filter(x=>x[q]).length:0),0),-Math.min(2,m.filter(x=>x.school===s.school).length),c];
+    if(!best||k.reduce((r,v,i)=>r||v-best.k[i],0)<0)best={k,c};}
+  s.cls=best.c;s.num=Math.max(0,...S.filter(x=>x.cls===best.c).map(x=>x.num))+1;s.added=true;S.push(s);return best.k[0];
+}
+
+/* ===== 가상 명단 ===== */
+function makeStudent(o){return Object.assign({id:'s'+Math.random().toString(36).slice(2,10),no:'',name:'',birth:'',school:'',multi:false,korean:false,special:false,care:false,twin:'',sep:'',fix:0,avoid:[],memo:'',cls:0,num:0},o);}
+function sampleStudents(){
+  const r=rng(2028),pick=a=>a[r()*a.length|0],sur='김김김김이이이박박최최정정강조윤장임한오서신권황안송류홍전고문양손배백허남심노하곽성차주우구민진지엄채원천방공'.split('');
+  const g1='서지민하예수유채다은가윤나소시아도연주현세보혜정'.split(''),g2='윤은아린연서현진원영빈나율경희인주안솔비'.split('');
+  const schools=[['증산초',36],['양주초',36],['금오초',27],['동산초',18],['신주초',18],['중부초',18],['황산초',18],['물금초',17],['석산초',14],['서남초',13],['신기초',12],['삽량초',11],['백동초',4],['소토초',3],['태종대초',1]];
+  const used=new Set(),S=[],birth=()=>'14'+String(1+(r()*12|0)).padStart(2,'0')+String(1+(r()*28|0)).padStart(2,'0');
+  for(const[school,n]of schools)for(let k=0;k<n;k++){let name;do{const a=pick(g1),b=pick(g2);name=a===b?'':pick(sur)+a+b;}while(!name||used.has(name));used.add(name);S.push(makeStudent({name,school,birth:birth()}));}
+  const at=(sc,k)=>S.filter(s=>s.school===sc)[k],set=(s,o)=>Object.assign(s,o);
+  set(at('증산초',3),{name:'김서연'});set(at('양주초',5),{name:'김서연'});set(at('금오초',9),{name:'김서연'});
+  set(at('동산초',2),{name:'이지은'});set(at('동산초',8),{name:'이지은'});
+  set(at('증산초',10),{name:'박하윤',birth:'140512',twin:'가'});set(at('증산초',11),{name:'박하은',birth:'140512',twin:'가'});
+  set(at('신주초',4),{name:'최유나',birth:'140923'});set(at('신주초',5),{name:'최유진',birth:'140923'});
+  set(at('소토초',0),{name:'정다은',birth:'140307',twin:'나'});set(at('소토초',1),{name:'정다인',birth:'140307',twin:'나'});
+  const plain=S.filter(s=>!s.twin&&!['김서연','이지은','최유나','최유진'].includes(s.name)&&s.school!=='소토초'&&s.school!=='태종대초');
+  for(let k=plain.length-1;k>0;k--){const j=r()*(k+1)|0;[plain[k],plain[j]]=[plain[j],plain[k]];}
+  let p=0;for(let k=0;k<14;k++)set(plain[p++],{multi:true,korean:k<5});
+  set(plain[p++],{special:true,fix:2});set(plain[p++],{special:true,fix:5});set(plain[p++],{special:true,fix:8});
+  for(let k=0;k<6;k++)set(plain[p++],{care:true});
+  for(let k=0;k<2;k++)set(plain[p++],{sep:'A'});for(let k=0;k<3;k++)set(plain[p++],{sep:'B'});
+  set(plain[p++],{avoid:[3],memo:'교직원 자녀'});
+  return S.sort((a,b)=>ko(a.school,b.school)||byName(a,b));
+}
+
+/* ===== 엑셀(.xlsx)·CSV 읽기/쓰기, 암호화 저장. 외부 라이브러리 없음 ===== */
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
+const crc32=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return~c>>>0;};
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function zipStore(files){
+  const te=new TextEncoder(),parts=[],cd=[];let off=0,cdLen=0;
+  for(const[name,text]of files){
+    const n=te.encode(name),d=te.encode(text),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46)),crc=crc32(d);
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),n,d);cd.push(new Uint8Array(c.buffer),n);off+=30+n.length+d.length;cdLen+=46+n.length;
+  }
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+  const all=[...parts,...cd,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length;}return out;
+}
+const colName=n=>{let s='';for(n++;n;n=(n-1)/26|0)s=String.fromCharCode(65+(n-1)%26)+s;return s;};
+/* sheets: [{name, rows, widths, title?}] — 제목 행이 있으면 title:true */
+function writeXlsx(sheets){
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PR='http://schemas.openxmlformats.org/package/2006/relationships',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const ws=sheets.map(s=>{const hd=s.title?1:0;
+    const rows=s.rows.map((r,y)=>`<row r="${y+1}">`+r.map((v,x)=>{if(v===''||v==null)return'';const st=s.title&&y===0?2:y===hd?1:3,ref=colName(x)+(y+1);return typeof v==='number'?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;}).join('')+'</row>').join('');
+    return H+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${hd+1}" topLeftCell="A${hd+2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${(s.widths||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')||'<col min="1" max="1" width="12" customWidth="1"/>'}</cols><sheetData>${rows}</sheetData></worksheet>`;});
+  return zipStore([
+    ['[Content_Types].xml',H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${ws.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',H+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${PR}">${ws.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${ws.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',H+`<styleSheet xmlns="${M}"><fonts count="3"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="15"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE8F5"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf fontId="2" applyFont="1"/><xf fontId="0" borderId="1" applyBorder="1"/></cellXfs></styleSheet>`],
+    ...ws.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])]);
+}
+async function unzip(buf){
+  const b=new Uint8Array(buf),d=new DataView(buf);let e=b.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('엑셀 파일이 손상되어 열 수 없습니다. 엑셀에서 다시 저장해 주세요.');
+  const m=new Map();let p=d.getUint32(e+16,true);
+  for(let k=d.getUint16(e+10,true);k--;){const nl=d.getUint16(p+28,true),o=d.getUint32(p+42,true);m.set(new TextDecoder().decode(b.subarray(p+46,p+46+nl)),{method:d.getUint16(p+10,true),size:d.getUint32(p+20,true),o});p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);}
+  return async name=>{const f=m.get(name);if(!f)return null;const s=f.o+30+d.getUint16(f.o+26,true)+d.getUint16(f.o+28,true),raw=b.subarray(s,s+f.size);
+    return f.method===0?new TextDecoder().decode(raw):new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();};
+}
+async function readTable(file){
+  if(file.size>10*1024*1024)throw Error('파일이 10MB를 넘습니다. 명단 시트만 남겨 다시 저장해 주세요.');
+  const buf=await file.arrayBuffer(),b=new Uint8Array(buf);
+  if(b[0]===0xD0&&b[1]===0xCF)throw Error('암호가 걸렸거나 옛 형식(.xls)인 파일입니다. 엑셀에서 암호를 풀고 “Excel 통합 문서(.xlsx)”로 저장한 뒤 다시 불러오세요.');
+  if(b[0]!==0x50||b[1]!==0x4B){
+    let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch{t=new TextDecoder('euc-kr').decode(buf);}
+    return[{name:file.name,rows:parseCsv(t.replace(/^\uFEFF/,''))}];
+  }
+  const get=await unzip(buf),xml=async n=>{const t=await get(n);return t&&new DOMParser().parseFromString(t,'application/xml');},all=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+  const wb=await xml('xl/workbook.xml'),rel=await xml('xl/_rels/workbook.xml.rels');if(!wb||!rel)throw Error('엑셀 명단을 찾지 못했습니다. .xlsx 또는 .csv 파일인지 확인해 주세요.');
+  const txt=n=>all(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const ssx=await xml('xl/sharedStrings.xml'),ss=ssx?all(ssx,'si').map(txt):[],target=new Map(all(rel,'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')])),out=[];
+  for(const s of all(wb,'sheet')){
+    const rid=[...s.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId'),t=rid&&target.get(rid.value);if(!t)continue;
+    const doc=await xml(t[0]==='/'?t.slice(1):'xl/'+t);if(!doc)continue;const rows=[];
+    all(doc,'c').forEach(c=>{const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r')||'');if(!m)return;let x=0;for(const q of m[1])x=x*26+q.charCodeAt(0)-64;
+      const v=all(c,'v')[0],ty=c.getAttribute('t');let val=ty==='inlineStr'?txt(c):v?v.textContent:'';if(ty==='s')val=ss[+val]??'';
+      if(val!=='')(rows[m[2]-1]??=[])[x-1]=val;});
+    out.push({name:s.getAttribute('name'),rows:Array.from(rows,r=>Array.from(r||[],v=>v??''))});
+  }
+  return out;
+}
+function parseCsv(t){const rows=[[]];let v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++;}else q=false;}else v+=c;}else if(c==='"')q=true;else if(c===','||c==='\t'){rows.at(-1).push(v);v='';}else if(c==='\n'){rows.at(-1).push(v.replace(/\r$/,''));v='';rows.push([]);}else v+=c;}rows.at(-1).push(v);return rows;}
+
+/* 생년월일: 6자리만 남긴다. 주민번호 뒷자리가 들어 있으면 즉시 버린다 */
+function cleanBirth(v){
+  const raw=String(v??'').trim();if(!raw)return{v:''};
+  const ok=s=>/^\d{6}$/.test(s)&&+s.slice(2,4)>=1&&+s.slice(2,4)<=12&&+s.slice(4)>=1&&+s.slice(4)<=31;
+  if(/^\d{5}(\.0+)?$/.test(raw)&&+raw>=40000&&+raw<=43500)return{v:new Date(Math.round((+raw-25569)*864e5)).toISOString().slice(2,10).replace(/-/g,'')};
+  let m=/^(\d{6})\s*-?\s*([\d*]{1,7})$/.exec(raw);if(m&&!/^(19|20)\d{6}$/.test(raw))return{v:m[1],cut:true,bad:!ok(m[1])};
+  m=/^(?:19|20)?(\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*[일.]?$/.exec(raw);
+  const d=m?m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0'):raw.replace(/\D/g,'').replace(/^(19|20)(\d{6})$/,'$2');
+  return ok(d)?{v:d}:{v:d.slice(0,6),bad:true};
+}
+const FIELDS=[['no','배정번호',['배정번호','접수번호','수험번호','관리번호','번호']],['name','이름',['이름','성명','학생명','학생이름']],['birth','생년월일',['생년월일','주민등록번호','주민번호','생일','주민']],['school','출신 초등학교',['출신초등학교','출신초','출신학교','출신교','초등학교','학교명','학교']],['multi','다문화',['다문화']],['korean','한국어 지원',['한국어']],['special','특수교육',['특수']],['care','건강·생활 지원',['건강','생활지원','요보호']],['twin','쌍둥이',['쌍둥이','쌍생']],['sep','분리',['분리']],['fix','지정 반',['지정반','고정반']],['avoid','제외 반',['제외반','피할반']],['memo','비고',['비고','메모','특이사항']]];
+const hkey=s=>String(s??'').normalize('NFC').replace(/[\s·_()\[\]]/g,'');
+function detectHeader(rows){
+  let y=rows.slice(0,15).findIndex(r=>r.some(c=>/^(이름|성명|학생명|학생이름)$/.test(hkey(c))));const found=y>=0;if(!found)y=0;
+  const h=(rows[y]||[]).map(hkey),used=new Set(),map={};
+  for(const exact of[true,false])for(const[k,,syn]of FIELDS){if(map[k]!=null)continue;for(const s of syn){const x=h.findIndex((c,i)=>!used.has(i)&&(exact?c===s:c.includes(s)));if(x>=0){map[k]=x;used.add(x);break;}}}
+  return{y,map,found};
+}
+const schoolName=s=>String(s||'').normalize('NFC').replace(/\s/g,'').replace(/초등학교$/,'초');
+const flag=v=>{const s=String(v??'').trim();return!!s&&!/^(x|×|n|no|0|-|아니오|아니요|없음|해당없음|비해당|부|false)$/i.test(s);};
+function rowsToStudents(rows,y,map){
+  const S=[],notes=[],at=(r,k)=>map[k]==null||map[k]<0?'':String(r[map[k]]??'').normalize('NFC').trim();let cut=0;
+  rows.slice(y+1).forEach((r,i)=>{if(!r.some(c=>String(c).trim()))return;const line=y+2+i,name=at(r,'name').replace(/\s+/g,'');
+    if(!name){notes.push(`${line}행: 이름이 없어 가져오지 않았습니다.`);return;}
+    const b=cleanBirth(at(r,'birth'));if(b.cut)cut++;if(b.bad)notes.push(`${line}행 ${name}: 생년월일을 확인해 주세요.`);else if(!b.v)notes.push(`${line}행 ${name}: 생년월일이 없습니다.`);
+    const school=schoolName(at(r,'school'));if(!school)notes.push(`${line}행 ${name}: 출신 초등학교가 없습니다.`);
+    const off=v=>flag(v)?v:'';
+    S.push(makeStudent({no:at(r,'no'),name,birth:b.v,school,multi:flag(at(r,'multi')),korean:flag(at(r,'korean')),special:flag(at(r,'special')),care:flag(at(r,'care')),twin:off(at(r,'twin')),sep:off(at(r,'sep')).replace(/^분리\s*/,''),fix:parseInt(at(r,'fix'))||0,avoid:splitCodes(at(r,'avoid')).map(v=>parseInt(v)).filter(Boolean),memo:at(r,'memo')}));});
+  const seen=new Map(),who=new Map();S.forEach(s=>{if(s.no){if(seen.has(s.no))notes.push(`배정번호 ${s.no}: ${seen.get(s.no)}, ${s.name} 학생이 같은 번호입니다.`);seen.set(s.no,s.name);}else if(S.some(x=>x.no))notes.push(`${s.name}: 배정번호가 없습니다.`);
+    const k=[s.name,s.birth,s.school].join('|');if(who.has(k))notes.push(`${s.name}(${s.school}): 같은 학생이 두 번 들어 있는지 확인해 주세요.`);who.set(k,1);});
+  if(cut)notes.unshift(`주민번호 뒷자리가 있는 ${cut}명은 앞 6자리만 남기고 바로 버렸습니다. 원본 파일에서도 뒷자리를 지워 주세요.`);
+  return{S,notes};
+}
+/* 작업 저장: 비밀번호로 AES-256 암호화 */
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyOf(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encryptWork(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000,d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({type:'ban-work',v:1,iter,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(d))});}
+async function decryptWork(text,pw){let f;try{f=JSON.parse(text);}catch{}if(!f||f.type!=='ban-work'||!(f.iter<=2e6))throw Error('이 프로그램에서 저장한 작업 파일이 아닙니다.');
+  try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},await keyOf(pw,ub64(f.salt),f.iter),ub64(f.data))));}catch{throw Error('비밀번호가 맞지 않거나 파일이 손상되었습니다.');}}
+
+/* ===== 화면 ===== */
+const $=s=>document.querySelector(s),h=s=>xe(s).replace(/'/g,'&#39;');
+const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0});
+let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,bad=[],pend=null;
+const hasNo=()=>ST.S.some(s=>s.no);
+const assigned=()=>ST.S.length>0&&ST.S.every(s=>s.cls),inClass=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),classes=()=>Array.from({length:ST.o.classes},(_,i)=>i+1);
+const touch=()=>{dirty=true;};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800);};
+function dialog(html,on){const d=$('#dlg');d.innerHTML=`<form method="dialog" class="dlg">${html}</form>`;d.onclose=null;if(!d.open)d.showModal();on&&on(d);return d;}
+const shut=()=>$('#dlg').close();
+// 닫힘 이벤트는 늦게 오므로, 그사이 새 창이 열렸으면 무시한다
+const closed=(d,f)=>{d.onclose=()=>{if(!d.open)f();};};
+const ask=(title,body,yes)=>new Promise(r=>dialog(`<h2>${h(title)}</h2><p class="gap">${body}</p><div class="foot"><button class="btn" value="">취소</button><button class="btn main" value="y">${h(yes)}</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue==='y'));}));
+const askPw=(title,body,yes,twice)=>new Promise(r=>dialog(`<h2>${h(title)}</h2><p class="gap">${body}</p><div class="fields gap"><label class="field">비밀번호<input type="password" id="p1" autocomplete="off"></label>${twice?'<label class="field">한 번 더<input type="password" id="p2" autocomplete="off"></label>':''}</div><p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">${h(yes)}</button></div>`,d=>{let ok=null;closed(d,()=>r(ok));$('#no').onclick=shut;$('#p1').focus();d.querySelector('form').onsubmit=e=>{const p=$('#p1').value;let m='';if(twice&&p.length<8)m='비밀번호를 8자 이상 입력하세요.';else if(twice&&p!==$('#p2').value)m='두 비밀번호가 다릅니다.';else if(!p)m='비밀번호를 입력하세요.';if(m){e.preventDefault();$('#dlg .err').textContent=m;}else ok=p;};}));
+function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);}
+const XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',yn=b=>b?'O':'';
+
+function render(){
+  bad=check(ST.S,ST.o);$('#title').textContent=`${ST.school} ${ST.year}학년도 1학년 반 편성`;document.title=$('#title').textContent;
+  $('#save').disabled=!ST.S.length;
+  $('nav').innerHTML=[['list','1. 명단'],['rule','2. 기준'],['result','3. 편성 결과']].map(([k,t])=>`<button data-step="${k}" ${step===k?'aria-current="page"':''} ${k!=='list'&&!ST.S.length||k==='result'&&!assigned()?'disabled':''}>${t}</button>`).join('');
+  $('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();
+}
+function vList(){
+  if(!ST.S.length)return`<div class="narrow"><div class="signs" aria-hidden="true">${classes().map(c=>`<span class="plate">1-${c}</span>`).join('')}</div>
+  <h2>초등학교 배정 명단을 불러오세요</h2><p class="sub lead">명단은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다. 주민번호 뒷자리는 넣지 마세요.</p>
+  <div class="drop" id="drop"><h3>엑셀(.xlsx)이나 CSV 파일을 여기에 놓으세요</h3><div class="bar"><button class="btn main" data-act="pick">명단 파일 선택</button><button class="btn" data-act="template">빈 양식 받기</button><button class="btn" data-act="sample">가상 명단으로 시험하기</button></div></div></div>`;
+  const q=find.trim(),L=ST.S.filter(s=>!q||[s.name,s.no,s.school].some(v=>String(v).includes(q))),sg=[...schoolGroups(ST.S)];
+  return`<div class="bar"><h2>신입생 ${ST.S.length}명${ST.sample?' (가상 명단)':''}</h2><span class="push"></span><button class="btn" data-act="pick">다른 명단 불러오기</button><button class="btn" data-act="add">${ST.done?'추가 배정 학생 넣기':'학생 추가'}</button><button class="btn main" data-step="rule">기준 정하기</button></div>
+  <p class="sub lead">학생을 누르면 특수교육, 분리, 지정 반 등을 입력할 수 있습니다. 같은 초등학교가 다른 이름으로 나뉘어 있지 않은지 확인하세요.</p>
+  <p class="gap">${sg.map(([n,g])=>`<b>${h(n)}</b> ${g.length}명`).join(', ')}</p>
+  <div class="gap"><label class="field" style="max-width:300px">찾기<input id="find" value="${h(find)}" placeholder="이름이나 초등학교"></label></div>
+  <div class="scroll gap"><table><thead><tr>${[...(hasNo()?['배정번호']:[]),'이름','생년월일','출신 초등학교','다문화','한국어 지원','특수교육','건강·생활','쌍둥이','분리','지정 반','제외 반','비고'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${L.map(s=>`<tr class="pick" tabindex="0" data-edit="${h(s.id)}">${[...(hasNo()?[s.no]:[]),s.name,s.birth,s.school,yn(s.multi),yn(s.korean),yn(s.special),yn(s.care),s.twin,s.sep,s.fix?s.fix+'반':'',s.avoid.map(c=>c+'반').join(', '),s.memo].map(v=>`<td>${h(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="13">찾는 학생이 없습니다.</td></tr>'}</tbody></table></div>`;
+}
+function vRule(){
+  const o=ST.o,off=ST.done?'disabled':'',R=[['twin','쌍둥이는 다른 반','보호자가 같은 반을 원하면 아래 쌍둥이 확인에서 바꿉니다.'],['name','동명이인은 다른 반','김민지A, 김민지B처럼 표시된 이름도 같은 이름으로 봅니다.'],['multi','다문화 학생 고르게 배분',''],['support','지원이 필요한 학생 고르게 배분','한국어 지원, 특수교육, 건강·생활 지원을 각각 나눕니다.'],['small','같은 초등학교 출신을 2명 이상 함께',`3명 이하는 한 반에, 4명부터 ${2*o.classes-1}명까지는 2명씩(홀수면 한 반만 3명) 묶습니다.`],['school','출신 초등학교 고르게 배분','']],tw=twinGroups(ST.S);
+  const specials=ST.S.filter(s=>s.special&&!s.fix);
+  return`<div class="narrow"><h2>편성 기준</h2><p class="sub lead">기준이 서로 부딪치면 분리 대상·지정 반, 쌍둥이·동명이인, 학급 인원, 다문화·지원 필요, 출신 초등학교, 가나다순으로 먼저 지킵니다.</p>
+  ${ST.done?'<p class="gap badc"><b>확정된 편성입니다. 기준을 바꾸려면 편성 결과에서 확정을 푸세요.</b></p>':''}
+  <div class="fields gap"><label class="field">학교 이름<input data-meta="school" value="${h(ST.school)}"></label><label class="field">학년도<input data-meta="year" type="number" value="${ST.year}" style="width:110px"></label><label class="field">학급 수<input data-meta="classes" type="number" min="2" max="20" value="${o.classes}" style="width:90px" ${off}></label></div>
+  <div class="rules gap">${R.map(([k,t,d])=>`<label><input type="checkbox" data-rule="${k}" ${o.rules[k]?'checked':''} ${off}><span><b>${t}</b><span class="sub">${d}</span></span></label>`).join('')}</div>
+  <p class="sub gap">분리 대상, 지정 반, 제외 반, 학급 인원 균등은 항상 지킵니다.</p>
+  <h3 class="gap2">쌍둥이 확인</h3><p class="sub">성, 생년월일, 초등학교가 같으면 후보로 찾습니다. 아니라면 ‘쌍둥이 아님’을 고르세요.</p>
+  ${tw.length?`<div class="scroll gap"><table><tbody>${tw.map(g=>`<tr><td><b>${g.members.map(i=>h(ST.S[i].name)).join(', ')}</b></td><td>${h(ST.S[g.members[0]].school)}</td><td>${g.sure?'명단에 표시됨':'후보'}</td><td><select data-twin="${h(g.key)}" aria-label="쌍둥이 배정 방법" ${off}>${[['sep','다른 반'],['same','같은 반 희망'],['no','쌍둥이 아님']].map(([v,t])=>`<option value="${v}" ${(o.twinChoice[g.key]||'sep')===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:'<p class="gap">찾은 후보가 없습니다.</p>'}
+  <h3 class="gap2">인원을 줄일 반</h3><p class="sub">특수교육대상 학생이 있는 반 등에서 다른 반보다 몇 명 적게 둘지 입력하세요.</p>${specials.length?`<p class="badc">특수교육 학생 ${specials.length}명의 지정 반이 비어 있습니다. 특수교사와 정했다면 명단에서 입력하세요.</p>`:''}
+  <div class="reduce gap">${classes().map(c=>`<label class="field">${c}반<input type="number" min="0" max="10" data-reduce="${c-1}" value="${reduceOf(o,c-1)}" ${off}></label>`).join('')}</div>
+  <div class="bar gap2"><button class="btn main" data-act="run" ${off}>${assigned()?'다시 편성하기':'반 편성하기'}</button></div></div>`;
+}
+function vResult(){
+  const v=bad.filter(x=>x.level==='위반').length,w=bad.filter(x=>x.level==='확인').length;
+  return`<div class="bar"><h2>${ST.done?'확정된 편성':'편성 결과'}${ST.sample?' (가상 명단)':''}</h2><span class="push"></span>
+  ${ST.done?'<button class="btn" data-act="open">확정 풀기</button><button class="btn" data-act="add">추가 배정 학생 넣기</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button><button class="btn" data-act="confirm">편성 확정</button>`}
+  <button class="btn" data-act="print">명렬표 인쇄</button><button class="btn main" data-act="excel">엑셀로 저장</button></div>
+  <div class="state"><b class="${v?'badc':'good'}">${v?`반드시 고칠 곳 ${v}건`:'필수 기준을 모두 지켰습니다'}</b>${w?`<span>살펴볼 곳 ${w}건</span>`:''}<span class="sub">편성 번호 ${ST.o.seed}, 최초 배열에서 ${ST.moved}명 조정</span></div>
+  <div class="bar gap"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['stat','통계'],['check',`점검 ${bad.length}건`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름이나 초등학교 찾기" aria-label="찾기"><label class="bar"><input type="checkbox" id="tags" ${showTags?'checked':''}>학생 특성 표시</label>`:''}</div>
+  ${{board:vBoard,stat:vStat,check:vCheck}[tab]()}`;
+}
+function vBoard(){
+  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids)),q=find.trim();
+  const{sep}=buildPairs(ST.S,ST.o),dup=new Set(sep.filter(p=>p.kind==='동명이인').flatMap(p=>[p.a,p.b]).map(i=>ST.S[i].id)),tw=new Set(twinGroups(ST.S).filter(g=>ST.o.twinChoice[g.key]!=='no').flatMap(g=>g.members).map(i=>ST.S[i].id));
+  return`${showTags?'<p class="sub gap">다: 다문화, 한: 한국어, 특: 특수교육, 건: 건강·생활, 쌍: 쌍둥이, 동: 동명이인, 분: 분리</p>':''}<div class="board" style="--c:${ST.o.classes}">${classes().map(c=>{const L=inClass(c);return`<section class="room" aria-label="${c}반"><div class="sign"><span class="plate">1-${c}</span><small>${L.length}명</small></div>${L.map(s=>`<button class="kid ${ids.has(s.id)?'bad':''} ${q&&(s.name.includes(q)||s.school.includes(q))?'hit':''}" data-move="${h(s.id)}" ${ST.done?'disabled':''} title="${h(s.school)}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span>${showTags?`<span class="tags">${[[s.multi,'다'],[s.korean,'한'],[s.special,'특'],[s.care,'건'],[tw.has(s.id),'쌍'],[dup.has(s.id),'동'],[s.sep,'분']].filter(x=>x[0]).map(x=>`<span class="tag">${x[1]}</span>`).join('')}</span>`:''}</button>`).join('')}</section>`;}).join('')}</div>`;
+}
+function statRows(){
+  const C=classes(),row=(t,f,limit)=>({t,a:C.map(c=>ST.S.filter(s=>s.cls===c&&f(s)).length),limit});
+  return[row('학급 인원',()=>true),...CATS.map(([k,t])=>row(t,s=>s[k],true)),...[...schoolGroups(ST.S)].map(([n,g])=>row(n,s=>s.school===n,!isSmall(g.length,ST.o)))];
+}
+function vStat(){return`<div class="scroll gap"><table><thead><tr><th>구분</th>${classes().map(c=>`<th class="n">${c}반</th>`).join('')}<th class="n">합계</th></tr></thead><tbody>${statRows().map(r=>{const w=r.limit&&Math.max(...r.a)-Math.min(...r.a)>1;return`<tr><th>${h(r.t)}</th>${r.a.map(n=>`<td class="n ${w&&(n===Math.max(...r.a)||n===Math.min(...r.a))?'warn':''}">${n||'<span class="sub">0</span>'}</td>`).join('')}<td class="n"><b>${r.a.reduce((a,b)=>a+b,0)}</b></td></tr>`;}).join('')}</tbody></table></div><p class="sub gap">노란 칸은 반별 차이가 2명 이상인 항목입니다. 소규모 학교는 2명 이상 묶으므로 표시하지 않습니다.</p>`;}
+function vCheck(){return bad.length?`<ul class="issues gap">${bad.map(x=>`<li><span class="lv ${x.level==='위반'?'badc':''}">${x.level}</span><b>${h(x.rule)}</b><span>${h(x.text)}</span></li>`).join('')}</ul>`:'<p class="gap">어긋난 기준이 없습니다.</p>';}
+
+/* --- 명단 불러오기 --- */
+async function openRoster(file){
+  try{const sheets=(await readTable(file)).filter(s=>s.rows.some(r=>r.length));if(!sheets.length)throw Error('파일에 내용이 없습니다.');
+    let k=sheets.findIndex(s=>detectHeader(s.rows).found);pend={sheets,k:Math.max(0,k)};pend.det=detectHeader(sheets[pend.k].rows);importDlg();
+  }catch(e){dialog(`<h2>명단을 불러오지 못했습니다</h2><p class="gap">${h(e.message)}</p><div class="foot"><button class="btn main">확인</button></div>`);}
+}
+function importDlg(){
+  const{sheets,k,det}=pend,rows=sheets[k].rows,head=Array.from(rows[det.y]||[]),r=det.map.name>=0?rowsToStudents(rows,det.y,det.map):{S:[],notes:['이름 열을 골라 주세요.']};pend.r=r;
+  dialog(`<h2>열 이름 확인</h2><p class="sub">명단의 열을 알맞게 연결했는지 확인하세요. 없는 항목은 비워 두면 됩니다.</p>
+  <div class="fields gap">${sheets.length>1?`<label class="field">시트<select id="sh">${sheets.map((s,i)=>`<option value="${i}" ${i===k?'selected':''}>${h(s.name)}</option>`).join('')}</select></label>`:''}<label class="field">제목이 있는 행<input id="hy" type="number" min="1" max="${rows.length}" value="${det.y+1}" style="width:90px"></label></div>
+  <div class="grid2 gap">${FIELDS.map(([f,t])=>`<label class="field">${t}<select data-map="${f}"><option value="-1">없음</option>${head.map((c,i)=>`<option value="${i}" ${det.map[f]===i?'selected':''}>${h(colName(i)+'열 '+(c||''))}</option>`).join('')}</select></label>`).join('')}</div>
+  <p class="gap"><b>학생 ${r.S.length}명</b>을 찾았습니다.${r.notes.length?` 확인할 내용 ${r.notes.length}건`:''}</p>${r.notes.length?`<ul class="notes">${r.notes.map(n=>`<li>${h(n)}</li>`).join('')}</ul>`:''}
+  <div class="foot"><button class="btn" value="">취소</button><button class="btn main" type="button" id="imp" ${r.S.length?'':'disabled'}>명단 가져오기</button></div>`,d=>{
+    closed(d,()=>{pend=null;});
+    if($('#sh'))$('#sh').onchange=e=>{pend.k=+e.target.value;pend.det=detectHeader(sheets[pend.k].rows);importDlg();};
+    $('#hy').onchange=e=>{const y=Math.max(0,Math.min(rows.length-1,(+e.target.value||1)-1));pend.det={y,map:detectHeader([rows[y]]).map};importDlg();};
+    d.querySelectorAll('[data-map]').forEach(s=>s.onchange=()=>{det.map[s.dataset.map]=+s.value;importDlg();});
+    $('#imp').onclick=()=>{const S=pend.r.S,keep={year:ST.year,school:ST.school};ST=Object.assign(fresh(),keep,{S});undo=[];find='';step='list';touch();shut();render();toast(`${S.length}명을 가져왔습니다`);};});
+}
+const HEAD=['이름','생년월일','출신 초등학교','다문화','한국어 지원','특수교육','건강·생활 지원','쌍둥이','분리','지정 반','제외 반','비고'];
+const rosterRow=s=>[s.name,s.birth,s.school,yn(s.multi),yn(s.korean),yn(s.special),yn(s.care),s.twin,s.sep,s.fix||'',s.avoid.join(', '),s.memo];
+const rosterBook=S=>writeXlsx([{name:'명단',rows:[HEAD,...S.map(rosterRow)],widths:[11,11,16,9,12,10,15,9,8,9,9,18]},{name:'작성 방법',rows:[['항목','적는 방법'],['생년월일','6자리(예: 140305). 주민번호 뒷자리는 적지 않습니다.'],['다문화·한국어 지원·특수교육·건강·생활 지원','해당하면 O'],['쌍둥이','형제끼리 같은 기호(예: 가). 비워 두면 후보를 자동으로 찾습니다.'],['분리','떨어뜨릴 학생끼리 같은 기호(예: A). 사유는 적지 않습니다.'],['지정 반·제외 반','반 번호만(예: 3)']],widths:[44,64]}]);
+
+/* --- 학생 수정, 이동 --- */
+function editDlg(s,isNew){
+  dialog(`<h2>${isNew?(ST.done?'추가 배정 학생':'학생 추가'):h(s.name)+' 학생 정보'}</h2>${isNew&&ST.done?'<p class="sub">이미 확정된 반과 번호는 그대로 두고, 인원이 적은 반의 끝번호로 넣습니다.</p>':''}
+  <div class="grid2 gap">${[...(hasNo()?[['no','배정번호']]:[]),['name','이름'],['birth','생년월일 6자리'],['school','출신 초등학교'],['twin','쌍둥이 기호'],['sep','분리 기호'],['fix','지정 반'],['avoid','제외 반'],['memo','비고']].map(([k,t])=>`<label class="field">${t}<input data-f="${k}" value="${h(k==='avoid'?s.avoid.join(', '):k==='fix'?s.fix||'':s[k])}" autocomplete="off"></label>`).join('')}</div>
+  <div class="checks gap">${CATS.map(([k,t])=>`<label><input type="checkbox" data-f="${k}" ${s[k]?'checked':''}>${t}</label>`).join('')}</div><p class="err" role="alert"></p>
+  <div class="foot">${isNew||ST.done?'':'<button class="btn text badc" type="button" id="del" style="margin-right:auto">명단에서 빼기</button>'}<button class="btn" value="" type="button" id="no">취소</button><button class="btn main" type="submit">${isNew?'추가':'저장'}</button></div>`,d=>{
+    $('#no').onclick=shut;
+    if($('#del'))$('#del').onclick=async()=>{shut();if(await ask('명단에서 뺄까요?',`${h(s.name)} 학생을 명단에서 뺍니다. 원본 파일은 바뀌지 않습니다.`,'빼기')){ST.S=ST.S.filter(x=>x!==s);undo=[];if(assigned())numberAll(ST.S,ST.o.classes);touch();if(step==='result'&&!assigned())step='list';render();}};
+    d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=k=>{const x=d.querySelector(`[data-f="${k}"]`);if(!x)return'';return x.type==='checkbox'?x.checked:x.value.normalize('NFC').trim();},b=cleanBirth(g('birth')),fix=parseInt(g('fix'))||0,avoid=splitCodes(g('avoid')).map(v=>parseInt(v)).filter(Boolean),no=g('no');
+      const m=!g('name')?'이름을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 140305':no&&ST.S.some(x=>x!==s&&x.no===no)?'이미 있는 배정번호입니다.':fix<0||fix>ST.o.classes?`지정 반은 1부터 ${ST.o.classes}까지입니다.`:avoid.includes(fix)?'지정 반과 제외 반이 같습니다.':'';
+      if(m){d.querySelector('.err').textContent=m;return;}
+      const nameChanged=s.name!==g('name').replace(/\s+/g,'');
+      Object.assign(s,{no,name:g('name').replace(/\s+/g,''),birth:b.v,school:schoolName(g('school')),twin:g('twin'),sep:g('sep'),fix,avoid,memo:g('memo')});CATS.forEach(([k])=>s[k]=g(k));
+      if(isNew){if(ST.done){const n=addLate(ST.S,ST.o,s);toast(`${s.name} 학생을 ${s.cls}반 ${s.num}번에 넣었습니다${n?'. 점검 내용을 확인하세요':''}`);}
+        else{const was=assigned();ST.S.push(s);if(was){ST.S.pop();addLate(ST.S,ST.o,s);numberAll(ST.S,ST.o.classes);}toast(`${s.name} 학생을 추가했습니다`);}}
+      else{if(nameChanged&&assigned()&&!ST.done)numberAll(ST.S,ST.o.classes);toast('저장했습니다');}
+      undo=[];touch();shut();render();};});
+}
+const snap=()=>{undo.push(ST.S.map(s=>[s.cls,s.num]));if(undo.length>50)undo.shift();};
+function moveDlg(s,to){
+  const base=new Set(bad.filter(x=>x.level!=='참고').map(x=>x.key)),from=s.cls;
+  const test=(c,t)=>{s.cls=c;if(t)t.cls=from;const r=check(ST.S,ST.o).filter(x=>x.level!=='참고'&&!base.has(x.key));s.cls=from;if(t)t.cls=c;return r;};
+  const sum=r=>{const v=r.filter(x=>x.level==='위반').length;return v?`위반 ${v}건`:r.length?`확인 ${r.length}건`:'문제없음';};
+  let swaps=[],one=[];if(to){one=test(to);swaps=inClass(to).map(t=>({t,r:test(to,t)})).sort((a,b)=>a.r.filter(x=>x.level==='위반').length-b.r.filter(x=>x.level==='위반').length||a.r.length-b.r.length||(b.t.school===s.school)-(a.t.school===s.school));}
+  dialog(`<h2>${h(s.name)} 학생 옮기기</h2><p class="sub">지금 ${from}반 ${s.num}번, ${h(s.school)}</p><h3 class="gap">옮길 반</h3><div class="targets gap">${classes().filter(c=>c!==from).map(c=>{const r=test(c);return`<button type="button" data-to="${c}" aria-pressed="${c===to}">${c}반<small class="${r.some(x=>x.level==='위반')?'badc':r.length?'':'good'}">${sum(r)}</small></button>`;}).join('')}</div>
+  ${to?`<h3 class="gap">${to}반으로 옮기는 방법</h3><label class="field gap"><select id="how"><option value="">혼자 옮기기 (${sum(one)})</option>${swaps.map(({t,r})=>`<option value="${h(t.id)}">${h(t.name)}(${h(t.school)}) 학생과 맞바꾸기 (${sum(r)})</option>`).join('')}</select></label><ul class="notes" id="why"></ul>`:''}
+  <div class="foot"><button class="btn text" type="button" id="info" style="margin-right:auto">학생 정보 수정</button><button class="btn" type="button" id="no">취소</button><button class="btn main" type="button" id="go" ${to?'':'disabled'}>옮기기</button></div>`,d=>{
+    $('#no').onclick=shut;$('#info').onclick=()=>editDlg(s);d.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>moveDlg(s,+b.dataset.to));if(!to)return;
+    const how=$('#how'),why=()=>{const r=how.value?swaps.find(x=>x.t.id===how.value).r:one;$('#why').hidden=!r.length;$('#why').innerHTML=r.map(x=>`<li>${h(x.text)}</li>`).join('');};
+    if(one.length&&swaps[0]&&swaps[0].r.length<one.length)how.value=swaps[0].t.id;why();how.onchange=why;
+    $('#go').onclick=()=>{snap();const t=ST.S.find(x=>x.id===how.value);s.cls=to;if(t)t.cls=from;numberAll(ST.S,ST.o.classes);touch();shut();render();toast(t?`${s.name}, ${t.name} 학생을 맞바꿨습니다`:`${s.name} 학생을 ${to}반으로 옮겼습니다`);};});
+}
+
+/* --- 내보내기 --- */
+function excelDlg(){
+  dialog(`<h2>엑셀로 저장</h2><p class="sub">엑셀 파일에는 암호가 걸리지 않습니다. 학교 업무용 컴퓨터에만 보관하세요.</p>
+  <div class="rules gap"><label><input type="checkbox" id="x1" checked><span><b>교사용 편성 결과</b><span class="sub">전체 명단, 반별 명렬표, 통계, 점검 내용. 다문화 등 민감한 정보가 들어 있습니다.</span></span></label><label><input type="checkbox" id="x2"><span><b>조회 웹사이트 등록용</b><span class="sub">${hasNo()?'배정번호':'출신 초등학교'}, 이름, 생년월일, 반, 번호만 들어 있습니다.</span></span></label></div>
+  <div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="button" id="go">엑셀로 저장</button></div>`,()=>{$('#no').onclick=shut;$('#go').onclick=()=>{const a=$('#x1').checked,b=$('#x2').checked,p=`${ST.sample?'가상_':''}${ST.year}_1학년`;if(a)download(resultBook(),p+'_반편성결과.xlsx',XL);if(b)setTimeout(()=>download(lookupBook(),p+'_조회등록용.xlsx',XL),a?600:0);shut();};});
+}
+/* 한 반의 출신 초등학교별 인원과 명단 */
+const bySchool=c=>[...schoolGroups(inClass(c))].map(([n,g])=>[n,g.length,g.map(i=>inClass(c)[i].name).join(', ')]);
+const SPARE=3;
+function classSheet(c){
+  const L=[...inClass(c).map(s=>[s.num,s.name,s.school||' ',' ']),...Array(SPARE).fill([' ',' ',' ',' '])],R=[...bySchool(c),['합계',inClass(c).length,' ']];
+  return[[`${ST.year}학년도 1학년 ${c}반 명렬표`],['학번','성명','초등학교','비고','','초등학교','인원수','명단'],...Array.from({length:Math.max(L.length,R.length)},(_,i)=>[...(L[i]||['','','','']),'',...(R[i]||[])])];
+}
+const ordered=()=>classes().flatMap(inClass);
+function resultBook(){
+  const st=statRows();return writeXlsx([{name:'전체',rows:[['반','번호',...HEAD,...(hasNo()?['배정번호']:[])],...ordered().map(s=>[s.cls,s.num,...rosterRow(s),...(hasNo()?[s.no]:[])])],widths:[6,6,11,11,16,9,12,10,15,9,8,9,9,18,11]},
+  ...classes().map(c=>({name:c+'반',title:true,rows:classSheet(c),widths:[7,13,14,12,4,14,9,44]})),
+  {name:'통계',rows:[['구분',...classes().map(c=>c+'반'),'합계'],...st.map(r=>[r.t,...r.a,r.a.reduce((a,b)=>a+b,0)])],widths:[18]},{name:'점검',rows:[['수준','기준','내용'],...bad.map(x=>[x.level,x.rule,x.text])],widths:[8,20,80]}]);
+}
+const lookupBook=()=>writeXlsx([{name:'조회등록용',rows:[[hasNo()?'배정번호':'출신 초등학교','이름','생년월일','반','번호'],...ordered().map(s=>[hasNo()?s.no:s.school,s.name,s.birth,s.cls,s.num])],widths:[16,12,12,7,7]}]);
+function printHtml(){
+  const tr=(r,t='td')=>`<tr>${r.map(v=>`<${t}>${h(v)}</${t}>`).join('')}</tr>`;
+  return classes().map(c=>{const L=inClass(c);return`<section><h2>${ST.year}학년도 1학년 ${c}반 명렬표</h2><div class="pair"><table class="names"><thead>${tr(['학번','성명','초등학교','비고'],'th')}</thead><tbody>${L.map(s=>tr([s.num,s.name,s.school,''])).join('')}${tr(['','','','']).repeat(SPARE)}</tbody></table><table class="sums"><thead>${tr(['초등학교','인원수','명단'],'th')}</thead><tbody>${bySchool(c).map(r=>tr(r)).join('')}${tr(['합계',L.length,''])}</tbody></table></div></section>`;}).join('');
+}
+function printLists(){$('#print').innerHTML=printHtml();window.print();}
+
+const ACT={
+  pick:()=>$('#file').click(),template:()=>download(rosterBook([]),'신입생_명단_양식.xlsx',XL),
+  sample:()=>{ST=Object.assign(fresh(),{S:sampleStudents(),sample:true});undo=[];render();},
+  add:()=>editDlg(makeStudent({}),true),
+  run:async()=>{const o=ST.o,x=ST.S.find(s=>s.fix>o.classes);if(x){toast(`${x.name} 학생의 지정 반이 학급 수보다 큽니다`);return;}
+    if(assigned()&&!await ask('다시 편성할까요?','직접 옮긴 내용이 사라집니다. 편성 뒤 ‘되돌리기’로 복구할 수 있습니다.','다시 편성하기'))return;doRun();},
+  again:()=>{const o=ST.o;o.seed=o.seed%999+1;doRun();},
+  undo:()=>{const u=undo.pop();if(u)ST.S.forEach((s,i)=>[s.cls,s.num]=u[i]);touch();render();},
+  confirm:async()=>{const v=bad.filter(x=>x.level==='위반').length;if(await ask('편성을 확정할까요?',`${v?`<b class="badc">아직 고칠 곳이 ${v}건 있습니다.</b> `:''}확정하면 반과 번호가 고정되고, 이후 학생은 끝번호로 추가됩니다.`,'편성 확정')){ST.done=true;touch();render();toast('편성을 확정했습니다');}},
+  open:async()=>{if(await ask('확정을 풀까요?','학생을 옮기면 번호가 가나다순으로 다시 매겨져 이미 발표한 번호와 달라질 수 있습니다.','확정 풀기')){ST.done=false;undo=[];touch();render();}},
+  excel:excelDlg,print:printLists,
+  save:async()=>{const pw=await askPw('작업 저장','명단과 편성 내용을 비밀번호로 암호화해 저장합니다. 비밀번호를 잊으면 열 수 없습니다.','작업 저장',true);if(!pw)return;download(await encryptWork(ST,pw),`${ST.year}_반편성_작업.ban`,'application/octet-stream');dirty=false;toast('작업을 저장했습니다');},
+  load:()=>$('#work').click()
+};
+function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';render();scrollTo(0,0);}else if(d.tab){tab=d.tab;render();}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else moveDlg(ST.S.find(s=>s.id===d.move));});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.edit)e.target.click();});
+document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing)refind(e.target);});
+document.addEventListener('compositionend',e=>{if(e.target.id==='find')refind(e.target);});
+function refind(t){find=t.value;const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,o=ST.o;if(t.id==='tags'){showTags=t.checked;render();return;}
+  if(d.rule)o.rules[d.rule]=t.checked;else if(d.twin)o.twinChoice[d.twin]=t.value;else if(d.reduce)o.reduce[d.reduce]=Math.max(0,Math.min(10,parseInt(t.value)||0));
+  else if(d.meta==='school')ST.school=t.value.trim()||ST.school;else if(d.meta==='year')ST.year=parseInt(t.value)||ST.year;
+  else if(d.meta==='classes'){const n=Math.max(2,Math.min(20,parseInt(t.value)||9));if(n!==o.classes){o.classes=n;o.reduce=[];ST.S.forEach(s=>s.cls=s.num=0);undo=[];}}else return;touch();const y=scrollY;render();scrollTo(0,y);});
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openRoster(f);};
+async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);w.S=w.S.map(makeStudent);ST=Object.assign(fresh(),w);undo=[];dirty=false;step=assigned()?'result':'list';render();toast('작업을 불러왔습니다');}catch(x){dialog(`<h2>작업을 불러오지 못했습니다</h2><p class="gap">${h(x.message)}</p><div class="foot"><button class="btn main">확인</button></div>`);}}
+$('#work').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openWork(f);};
+addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('over');});addEventListener('dragleave',()=>$('#drop')?.classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();$('#drop')?.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&!ST.S.length)openRoster(f);});
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault();});
+render();
+</script></body></html>

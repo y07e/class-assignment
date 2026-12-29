@@ -1,0 +1,10 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
+const M=new Function(f('core.js')+f('io.js')+'return{DEFAULT_OPTS,sampleStudents,assign,check,addLate,makeStudent,rng,cleanBirth,encryptWork,decryptWork,detectHeader,rowsToStudents}')();
+const viol=(S,o)=>M.check(S,o).filter(x=>x.level==='위반');
+test('같은 편성 번호는 같은 결과',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS(),g=()=>{M.assign(S,o);return S.map(s=>s.cls+'-'+s.num).join();};assert.equal(g(),g());});
+test('확정 뒤 추가해도 기존 반·번호 유지, 동명이인 회피',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS();M.assign(S,o);const a=S.map(s=>s.cls+'-'+s.num).join(),n=S.length;M.addLate(S,o,M.makeStudent({name:'김서연',school:'가람초',birth:'140101'}));assert.equal(S.slice(0,n).map(s=>s.cls+'-'+s.num).join(),a);assert.deepEqual(viol(S,o),[]);});
+test('점검이 실제 위반을 찾아냄',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS();M.assign(S,o);const k=S.filter(s=>s.name==='김서연');k[0].cls=k[1].cls;assert.ok(viol(S,o).some(x=>x.rule==='동명이인'));});
+test('생년월일 정리와 주민번호 뒷자리 폐기',()=>{for(const[i,v]of[['140305','140305'],['20140305','140305'],['2014-03-05','140305'],['2014. 3. 5.','140305'],['2014년 3월 5일','140305'],['41703','140305'],['140305-4000000','140305'],['1403054000000','140305']])assert.equal(M.cleanBirth(i).v,v,i);assert.ok(M.cleanBirth('141305').bad);});
+test('제목 행과 열 자동 인식',()=>{const R=[['배정 명단'],['연번','배정번호','성명','주민번호 앞자리','출신학교','다문화'],['1','1001','홍 길동','140101','가람초등학교','X']],d=M.detectHeader(R),{S}=M.rowsToStudents(R,d.y,d.map);assert.equal(S[0].no,'1001');assert.equal(S[0].name,'홍길동');assert.equal(S[0].school,'가람초');assert.equal(S[0].multi,false);});
+test('작업 파일 암호화',async()=>{const e=await M.encryptWork({a:'홍길동'},'시험용암호1234');assert.ok(!e.includes('홍길동'));assert.deepEqual(await M.decryptWork(e,'시험용암호1234'),{a:'홍길동'});await assert.rejects(M.decryptWork(e,'틀림'));});
