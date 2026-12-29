@@ -1,7 +1,10 @@
 /* ===== 화면 ===== */
 const $=s=>document.querySelector(s),h=s=>xe(s).replace(/'/g,'&#39;');
 const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0});
-let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null,seen=new Set();
+let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null,seen=new Set(),only={school:'',kind:''};
+const showAll=()=>{find='';only={school:'',kind:''};};
+// 띄어 쓴 말을 모두 포함하는 학생을 찾는다 (예: 금오초 김서연)
+const match=(s,q)=>q.normalize('NFC').trim().split(/\s+/).every(w=>[s.name,s.no,s.school].some(v=>String(v).includes(w)));
 const assigned=()=>ST.S.length>0&&ST.S.every(s=>s.cls),inClass=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),classes=()=>Array.from({length:ST.o.classes},(_,i)=>i+1);
 const touch=()=>{dirty=true;};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800);};
@@ -24,8 +27,8 @@ function head(){
   if(head.t!==t)$('nav').innerHTML=head.t=t;
 }
 let shown='';
-function render(){const at=step+(step==='result'?tab:''),b=$('main .scroll,main .hall'),pos=b&&shown===at?[b.scrollLeft,b.scrollTop]:null;bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();fit();
-  if(pos){const n=$('main .scroll,main .hall');if(n)[n.scrollLeft,n.scrollTop]=pos;}shown=at;}
+function render(){const at=step+(step==='result'?tab:''),b=$('main .hall'),pos=b&&shown===at?[b.scrollLeft,b.scrollTop]:null;bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();fit();
+  if(pos){const n=$('main .hall');if(n)[n.scrollLeft,n.scrollTop]=pos;}shown=at;}
 function vList(){
   if(!ST.S.length){
     const row=(v,c)=>`<tr${c?` class="${c}"`:''}>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`,E=['','','',''];
@@ -36,13 +39,22 @@ function vList(){
     <div class="sheet" id="drop"><table><caption>명단에 필요한 항목 (예시)</caption><thead><tr>${['배정번호','이름','생년월일','출신 초등학교'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${row(['27001','김가상','140305','양주초'])}${row(['27002','이시험','141120','금오초'])}${row(['27003','박예시','140512','증산초'])}</tbody><tbody aria-hidden="true">${row(E).repeat(5)}</tbody></table>
     <p class="here"><b>명단 파일을 여기에 놓아도 됩니다</b>엑셀(.xlsx), CSV</p><p class="warn">주민번호 뒷자리는 넣지 마세요.</p></div></div>`;
   }
-  const q=find.trim(),L=ST.S.filter(s=>!q||[s.name,s.no,s.school].some(v=>String(v).includes(q))),sg=[...schoolGroups(ST.S)],tw=new Map();
-  twinGroups(ST.S).filter(g=>ST.o.twinChoice[g.key]!=='no').forEach(g=>g.members.forEach(i=>tw.set(ST.S[i],g.members.filter(j=>j!==i).map(j=>ST.S[j].name).join(', '))));
-  return`<div class="bar"><h2>신입생 ${ST.S.length}명${ST.sample?' (가상 명단)':''}</h2><span class="push"></span><button class="btn" data-act="pick">다른 명단 불러오기</button><button class="btn" data-act="add">${ST.done?'추가 배정 학생 넣기':'학생 추가'}</button><button class="btn main" data-step="rule">기준 정하기</button></div>
-  <p class="sub lead">학생을 누르면 지원 여부, 쌍둥이, 떨어뜨릴 학생, 지정 반을 정할 수 있습니다. 같은 초등학교가 다른 이름으로 나뉘어 있지 않은지 확인하세요.</p>
-  <p class="gap">${sg.map(([n,g])=>`<b>${h(n)}</b> ${g.length}명`).join(', ')}</p>
-  <div class="gap"><label class="field" style="max-width:300px">찾기<input id="find" value="${h(find)}" placeholder="배정번호, 이름, 초등학교"></label></div>
-  <div class="scroll gap"><table><thead><tr>${['배정번호','이름','생년월일','출신 초등학교','다문화','한국어 지원','특수교육','건강·생활','쌍둥이','떨어뜨릴 학생','지정 반','제외 반','비고'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${L.map(s=>`<tr class="pick" tabindex="0" data-edit="${h(s.id)}">${[s.no,s.name,s.birth,s.school,yn(s.multi),yn(s.korean),yn(s.special),yn(s.care),tw.get(s)||(s.twin?'확인 필요':''),sepWith(ST.S,s).map(x=>x.name).join(', '),s.fix?s.fix+'반':'',s.avoid.map(c=>c+'반').join(', '),s.memo].map(v=>`<td>${h(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="13">찾는 학생이 없습니다.</td></tr>'}</tbody></table></div>`;
+  const S=ST.S,sg=[...schoolGroups(S)],tw=new Map(),cnt=new Map(),inf=new Map();
+  twinGroups(S).filter(g=>ST.o.twinChoice[g.key]!=='no').forEach(g=>g.members.forEach(i=>tw.set(S[i],g.members.filter(j=>j!==i).map(j=>S[j].name).join(', '))));
+  S.forEach(s=>s.no&&cnt.set(s.no,(cnt.get(s.no)||0)+1));
+  // 비었거나 겹친 칸: 편성은 되지만 학생 조회에는 꼭 필요하므로 먼저 알린다
+  S.forEach(s=>inf.set(s,{sep:sepWith(S,s).map(x=>x.name).join(', '),no:!s.no?'없음':cnt.get(s.no)>1?s.no+' 겹침':'',birth:/^\d{6}$/.test(s.birth)?'':s.birth||'없음',school:s.school?'':'없음',twin:!tw.has(s)&&s.twin?'확인 필요':''}));
+  const lack=s=>{const x=inf.get(s);return x.no||x.birth||x.school||x.twin;};
+  const K=[...CATS.map(([k,n])=>[k,n,s=>s[k]]),['twin','쌍둥이',s=>tw.has(s)],['sep','떨어뜨릴 학생',s=>inf.get(s).sep],['room','지정·제외 반',s=>s.fix||s.avoid.length],['lack','확인할 학생',lack]].map(x=>[...x,S.filter(x[2]).length]).filter(x=>x[3]);
+  if(only.school&&!sg.some(x=>x[0]===only.school))only.school='';if(!K.some(x=>x[0]===only.kind))only.kind='';
+  const kind=K.find(x=>x[0]===only.kind),L=S.filter(s=>(!only.school||s.school===only.school)&&(!kind||kind[2](s))&&(!find.trim()||hit(s))),nl=K.find(x=>x[0]==='lack')?.[3],narrowed=only.school||kind||find.trim();
+  const cell=(v,w)=>`<td${w?' class="warn"':''}>${h(w||v)}</td>`,put=assigned(),sb=(n,v,t)=>`<button data-only="school" data-v="${h(v)}" aria-pressed="${only.school===v}"><span>${h(t)}</span><b>${n}</b></button>`;
+  return`<div class="verdict"><div><h2>신입생 ${S.length}명</h2><p class="sub">${ST.sample?'가상 명단입니다. ':''}초등학교 ${sg.length}곳에서 왔습니다. ${nl?`<button class="btn text badc" data-only="kind" data-v="lack">빠지거나 겹친 내용이 있는 학생 ${nl}명 보기</button>`:'배정번호, 생년월일, 초등학교가 모두 있습니다.'}</p></div>
+  <div class="bar"><button class="btn" data-act="pick">다른 명단 불러오기</button><button class="btn" data-act="add">${ST.done?'추가 배정 학생 넣기':'학생 추가'}</button><button class="btn main" data-step="rule">기준 정하기</button></div></div>
+  <div class="roster"><aside><h3>출신 초등학교</h3><p class="sub">같은 학교가 다른 이름으로 나뉘어 있지 않은지 확인하세요.</p><div class="schools" role="group" aria-label="초등학교별로 보기">${sb(S.length,'','전체')}${sg.map(([n,g])=>sb(g.length,n,n)).join('')}</div></aside>
+  <section><div class="bar tools"><input id="find" value="${h(find)}" placeholder="이름, 배정번호, 학교 찾기" aria-label="찾기"><div class="chips" role="group" aria-label="항목별로 보기">${K.map(([k,n,,c])=>`<button data-only="kind" data-v="${k}" aria-pressed="${only.kind===k}">${n} ${c}</button>`).join('')}</div></div>
+  <div class="hint"><p>${narrowed?`<b role="status">${L.length}명</b>을 보고 있습니다. <button class="btn text" data-act="all">전체 보기</button>`:'<b>학생을 누르세요.</b> 지원 여부, 쌍둥이, 떨어뜨릴 학생, 지정 반을 정할 수 있습니다.'}</p></div>
+  <div class="hall kids"><table><thead><tr>${['배정번호','이름','생년월일','출신 초등학교',...(put?['편성']:[]),'지원','쌍둥이','떨어뜨릴 학생','지정·제외 반','비고'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${L.map(s=>{const x=inf.get(s);return`<tr class="pick" tabindex="0" data-edit="${h(s.id)}">${cell(s.no,x.no)}<td class="name">${h(s.name)}</td>${cell(s.birth,x.birth)}${cell(s.school,x.school)}${put?`<td>${s.cls}반 ${s.num}번</td>`:''}<td class="wrap">${CATS.filter(([k])=>s[k]).map(([,n])=>`<span class="tag">${n}</span>`).join(' ')}</td>${cell(tw.get(s)||'',x.twin)}<td class="wrap">${h(x.sep)}</td><td class="wrap">${[s.fix?`<b>${s.fix}반 지정</b>`:'',s.avoid.length?s.avoid.map(c=>c+'반').join(', ')+' 제외':''].filter(Boolean).join(', ')}</td><td class="wrap">${h(s.memo)}</td></tr>`;}).join('')||`<tr><td colspan="10">찾는 학생이 없습니다. 찾는 말이나 고른 항목을 바꿔 보세요.</td></tr>`}</tbody></table></div></section></div>`;
 }
 // 줄이기로 한 인원을 더해 똑같이 나눈 뒤 다시 뺀 값이 반별 예상 인원이다
 function guess(c){const o=ST.o,t=ST.S.length+classes().reduce((a,k)=>a+reduceOf(o,k-1),0),r=c?reduceOf(o,c-1):0,[a,b]=[Math.floor,Math.ceil].map(f=>Math.max(0,f(t/o.classes)-r));return a===b?`${a}명`:`${a}~${b}명`;}
@@ -76,7 +88,7 @@ function vResult(){
   ${ST.done?'<button class="btn" data-act="add">추가 배정 학생 넣기</button><button class="btn" data-act="open">확정 풀기</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button>`}</div>
   ${{board:vBoard,stat:vStat,check:vCheck}[tab]()}`;
 }
-const hit=s=>{const q=find.trim();return!!q&&(s.name.includes(q)||s.school.includes(q)||String(s.no).includes(q));};
+const hit=s=>!!find.trim()&&match(s,find);
 function vBoard(){
   const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids));
   const{sep}=buildPairs(ST.S,ST.o),dup=new Set(sep.filter(p=>p.kind==='동명이인').flatMap(p=>[p.a,p.b]).map(i=>ST.S[i].id)),tw=new Set(twinGroups(ST.S).filter(g=>ST.o.twinChoice[g.key]!=='no').flatMap(g=>g.members).map(i=>ST.S[i].id));
@@ -127,7 +139,7 @@ function importDlg(){
     if($('#sh'))$('#sh').onchange=e=>{pend.k=+e.target.value;pend.det=detectHeader(sheets[pend.k].rows);importDlg();};
     $('#hy').onchange=e=>{const y=Math.max(0,Math.min(rows.length-1,(+e.target.value||1)-1));pend.det={y,map:detectHeader([rows[y]]).map};importDlg();};
     d.querySelectorAll('[data-map]').forEach(s=>s.onchange=()=>{det.map[s.dataset.map]=+s.value;importDlg();});
-    $('#imp').onclick=()=>{const S=pend.r.S,keep={year:ST.year,school:ST.school};ST=Object.assign(fresh(),keep,{S});undo=[];find='';step='list';touch();shut();render();toast(`${S.length}명을 가져왔습니다`);};});
+    $('#imp').onclick=()=>{const S=pend.r.S,keep={year:ST.year,school:ST.school};ST=Object.assign(fresh(),keep,{S});undo=[];showAll();step='list';touch();shut();render();toast(`${S.length}명을 가져왔습니다`);};});
 }
 const HEAD=['배정번호','이름','생년월일','출신 초등학교','다문화','한국어 지원','특수교육','건강·생활 지원','쌍둥이','분리','지정 반','제외 반','비고'];
 const rosterRow=s=>[s.no,s.name,s.birth,s.school,yn(s.multi),yn(s.korean),yn(s.special),yn(s.care),s.twin,s.sep,s.fix||'',s.avoid.join(', '),s.memo];
@@ -155,7 +167,7 @@ function editDlg(s,isNew){
     const press=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;f(+b.dataset.c);rooms();$(`${id} [data-c="${b.dataset.c}"]`).focus();};
     press('#fix',c=>{fix=c;avoid=avoid.filter(x=>x!==c);});press('#avoid',c=>{avoid=avoid.includes(c)?avoid.filter(x=>x!==c):[...avoid,c].sort((a,b)=>a-b);});rooms();
     const box=k=>d.querySelector(`[data-pick="${k}"]`),seek=k=>d.querySelector(`[data-seek="${k}"]`);
-    const found=k=>{const q=seek(k).value.normalize('NFC').trim();return q?all.filter(x=>x!==s&&!now[k].includes(x)&&[x.name,x.no,x.school].some(v=>String(v).includes(q))):[];};
+    const found=k=>{const q=seek(k).value.normalize('NFC').trim();return q?all.filter(x=>x!==s&&!now[k].includes(x)&&match(x,q)):[];};
     const list=k=>{const q=seek(k).value.trim(),L=found(k);box(k).querySelector('.found').innerHTML=q?L.slice(0,6).map(x=>`<button type="button" data-add="${h(x.id)}"><b>${h(x.name)}</b> ${h(x.school)} <span class="sub">${h(x.no)}</span></button>`).join('')+(L.length?L.length>6?`<p class="sub">외 ${L.length-6}명. 이름을 더 입력하세요.</p>`:'':'<p class="sub">찾는 학생이 없습니다.</p>'):'';};
     const chosen=k=>{const L=now[k];box(k).querySelector('.chosen').innerHTML=L.map(x=>`<button type="button" class="got" data-drop="${h(x.id)}" aria-label="${h(x.name)} 빼기"><b>${h(x.name)}</b> ${h(x.school)} <span aria-hidden="true">×</span></button>`).join('')
       +(k==='twin'&&L.length?`<select id="way" aria-label="쌍둥이 배정 방법">${[['sep','서로 다른 반'],['same','같은 반 희망']].map(([v,t])=>`<option value="${v}" ${way===v?'selected':''}>${t}</option>`).join('')}</select>`:'')
@@ -176,8 +188,8 @@ function editDlg(s,isNew){
       if(!same(was.sep,now.sep)||each!==each0)setSep(all,s,now.sep,pairAll);
       Object.assign(s,{no,name:g('name').replace(/\s+/g,''),birth:b.v,school:schoolName(g('school')),fix,avoid,memo:g('memo')});CATS.forEach(([k])=>s[k]=g(k));
       const tg=now.twin.length&&twinOf(all,s);if(tg)o.twinChoice[tg.key]=way;
-      if(isNew){if(ST.done){const n=addLate(ST.S,ST.o,s);toast(`${s.name} 학생을 ${s.cls}반 ${s.num}번에 넣었습니다${n?'. 점검 내용을 확인하세요':''}`);}
-        else{const was=assigned();ST.S.push(s);if(was){ST.S.pop();addLate(ST.S,ST.o,s);numberAll(ST.S,ST.o.classes);}toast(`${s.name} 학생을 추가했습니다`);}}
+      if(isNew){if(ST.done){showAll();const n=addLate(ST.S,ST.o,s);toast(`${s.name} 학생을 ${s.cls}반 ${s.num}번에 넣었습니다${n?'. 점검 내용을 확인하세요':''}`);}
+        else{const was=assigned();showAll();ST.S.push(s);if(was){ST.S.pop();addLate(ST.S,ST.o,s);numberAll(ST.S,ST.o.classes);}toast(`${s.name} 학생을 추가했습니다`);}}
       else{if(nameChanged&&assigned()&&!ST.done)numberAll(ST.S,ST.o.classes);toast(`${s.name} 학생 정보를 저장했습니다`);}
       undo=[];touch();shut();render();
       const r=document.querySelector(`tr[data-edit="${s.id}"]`);if(r){r.classList.add('saved');r.scrollIntoView({block:'nearest'});r.focus({preventScroll:true});}};});
@@ -261,8 +273,8 @@ function printLists(){$('#print').innerHTML=printHtml();window.print();}
 
 const ACT={
   pick:()=>$('#file').click(),template:()=>download(rosterBook([]),'신입생_명단_양식.xlsx',XL),
-  sample:()=>{ST=Object.assign(fresh(),{S:sampleStudents(),sample:true});undo=[];render();},
-  add:()=>editDlg(makeStudent({}),true),
+  sample:()=>{ST=Object.assign(fresh(),{S:sampleStudents(),sample:true});undo=[];showAll();render();},
+  add:()=>editDlg(makeStudent({}),true),all:()=>{showAll();render();},
   run:async()=>{const o=ST.o,x=ST.S.find(s=>s.fix>o.classes);if(x){toast(`${x.name} 학생의 지정 반이 학급 수보다 큽니다`);return;}
     if(assigned()&&!await ask('다시 편성할까요?','직접 옮긴 내용이 사라집니다. 편성 뒤 ‘되돌리기’로 복구할 수 있습니다.','다시 편성하기'))return;doRun();},
   again:()=>{const o=ST.o;o.seed=o.seed%999+1;doRun();},
@@ -274,12 +286,12 @@ const ACT={
   home:async()=>{
     if(dirty){const v=await new Promise(r=>dialog(`<h2>처음 화면으로 돌아갈까요?</h2><p class="gap">${ST.sample?'가상 명단과 편성 내용이':`불러온 명단 ${ST.S.length}명과 편성 내용이`} 이 화면에서 지워집니다. 이어서 하려면 먼저 저장하세요.</p><div class="foot"><button class="btn" value="">취소</button><button class="btn" value="drop">저장하지 않고 처음으로</button><button class="btn main" value="save">저장하고 처음으로</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue));}));
       if(!v||v==='save'&&!await ACT.save())return;}
-    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;find='';seen.clear();onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
+    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;showAll();seen.clear();onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
   load:()=>$('#work').click()
 };
 function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';seen.clear();render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-see],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';seen.clear();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-see],[data-only],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.act)ACT[d.act]();else if(d.step){step=d.step;showAll();seen.clear();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}else if(d.only){const c=d.only;only[c]=only[c]===d.v?'':d.v;render();const t=$('.tools');if(t.getBoundingClientRect().top<0)$('.roster').scrollIntoView();[...document.querySelectorAll(`[data-only=${c}]`)].find(x=>x.dataset.v===d.v&&x.hasAttribute('aria-pressed'))?.focus({preventScroll:true});}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.edit)e.target.click();});
 document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing)refind(e.target);});
 document.addEventListener('compositionend',e=>{if(e.target.id==='find')refind(e.target);});
@@ -293,7 +305,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset,o=ST.o;if(t.
   if(d.reduce)t.value=o.reduce[d.reduce];else if(d.meta)t.value={school:ST.school,year:ST.year,classes:o.classes}[d.meta];
   document.querySelectorAll('[data-guess]').forEach(e=>e.textContent=guess(+e.dataset.guess));});
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openRoster(f);};
-async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);w.S=w.S.map(makeStudent);ST=Object.assign(fresh(),w);undo=[];dirty=false;step=assigned()?'result':'list';render();toast('작업을 불러왔습니다');}catch(x){dialog(`<h2>작업을 불러오지 못했습니다</h2><p class="gap">${h(x.message)}</p><div class="foot"><button class="btn main">확인</button></div>`);}}
+async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);w.S=w.S.map(makeStudent);ST=Object.assign(fresh(),w);undo=[];dirty=false;showAll();step=assigned()?'result':'list';render();toast('작업을 불러왔습니다');}catch(x){dialog(`<h2>작업을 불러오지 못했습니다</h2><p class="gap">${h(x.message)}</p><div class="foot"><button class="btn main">확인</button></div>`);}}
 $('#work').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openWork(f);};
 addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('over');});addEventListener('dragleave',()=>$('#drop')?.classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();$('#drop')?.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&!ST.S.length)openRoster(f);});
