@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-runhpIPpUo7M5Exa33ZTfaFApjuRzFvtF9mBbOouLsI='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uE1WTnZVm8o5Wl0ohuKwa0+xNcSZ/XKJga4NapIcGik='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
 <style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
@@ -382,7 +382,7 @@ document.addEventListener('click',e=>{if(e.detail>1&&performance.now()-dlgAt<800
 // 닫힘 이벤트는 늦게 오므로, 그사이 새 창이 열렸으면 무시한다
 const closed=(d,f)=>{d.onclose=()=>{if(!d.open)f();};};
 const ask=(title,body,yes)=>new Promise(r=>dialog(`<h2>${h(title)}</h2><p class="gap">${body}</p><div class="foot"><button class="btn" value="">취소</button><button class="btn main" value="y">${h(yes)}</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue==='y'));}));
-const askPw=(title,body,yes,twice)=>new Promise(r=>dialog(`<h2>${h(title)}</h2><p class="gap">${body}</p><div class="fields gap"><label class="field">비밀번호<input type="password" id="p1" autocomplete="off"></label>${twice?'<label class="field">한 번 더<input type="password" id="p2" autocomplete="off"></label>':''}</div><p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">${h(yes)}</button></div>`,d=>{let ok=null;closed(d,()=>r(ok));$('#no').onclick=shut;$('#p1').focus();d.querySelector('form').onsubmit=e=>{const p=$('#p1').value;let m='';if(twice&&p.length<8)m='비밀번호를 8자 이상 입력하세요.';else if(twice&&p!==$('#p2').value)m='두 비밀번호가 다릅니다.';else if(!p)m='비밀번호를 입력하세요.';if(m){e.preventDefault();$('#dlg .err').textContent=m;}else ok=p;};}));
+const askPw=(title,body,yes,twice)=>new Promise(r=>dialog(`<h2>${h(title)}</h2><p class="gap">${body}</p><div class="fields gap"><label class="field">비밀번호<input type="password" id="p1" autocomplete="off"></label>${twice?'<label class="field">한 번 더<input type="password" id="p2" autocomplete="off"></label>':''}</div><p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">${h(yes)}</button></div>`,d=>{let ok=null;closed(d,()=>r(ok));$('#no').onclick=shut;$('#p1').focus();d.querySelector('form').onsubmit=e=>{const p=$('#p1').value;let m='';if(twice&&p.length<4)m='비밀번호를 4자 이상 입력하세요.';else if(twice&&p!==$('#p2').value)m='두 비밀번호가 다릅니다.';else if(!p)m='비밀번호를 입력하세요.';if(m){e.preventDefault();$('#dlg .err').textContent=m;}else ok=p;};}));
 function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);}
 const XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',yn=b=>b?'O':'';
 
@@ -648,7 +648,7 @@ const ACT={
   confirm:async()=>{const v=bad.filter(x=>x.level==='위반').length;if(await ask('편성을 확정할까요?',`${v?`<b class="badc">아직 고칠 곳이 ${v}건 있습니다.</b> `:''}확정하면 반과 번호가 고정되고, 이후 학생은 끝번호로 추가됩니다. 확정한 뒤 학생 조회를 준비할 수 있습니다.`,'편성 확정')){ST.done=true;touch();render();toast('편성을 확정했습니다');}},
   open:async()=>{if(await ask('확정을 풀까요?','학생을 옮기면 번호가 가나다순으로 다시 매겨져 이미 발표한 번호와 달라질 수 있습니다.','확정 풀기')){ST.done=false;undo=[];touch();render();}},
   excel:excelDlg,lookup:lookupDlg,print:printLists,
-  save:async()=>{const pw=await askPw('작업 저장','명단과 편성 내용을 비밀번호로 암호화해 저장합니다. 비밀번호를 잊으면 열 수 없습니다.','작업 저장',true);if(!pw)return false;download(await encryptWork(ST,pw),`${ST.year}_반편성_작업.ban`,'application/octet-stream');dirty=false;toast('작업을 저장했습니다');return true;},
+  save:async()=>{const pw=await askPw('작업 저장','명단과 편성 내용을 비밀번호로 암호화해 저장합니다. 비밀번호는 4자 이상으로 정하고, 잊으면 열 수 없으니 기억해 두세요. 저장한 파일은 학교 업무용 컴퓨터에만 보관하세요.','작업 저장',true);if(!pw)return false;download(await encryptWork(ST,pw),`${ST.year}_반편성_작업.ban`,'application/octet-stream');dirty=false;toast('작업을 저장했습니다');return true;},
   home:async()=>{
     if(dirty){const v=await new Promise(r=>dialog(`<h2>처음 화면으로 돌아갈까요?</h2><p class="gap">${ST.sample?'가상 명단과 편성 내용이':`불러온 명단 ${ST.S.length}명과 편성 내용이`} 이 화면에서 지워집니다. 이어서 하려면 먼저 저장하세요.</p><div class="foot"><button class="btn" value="">취소</button><button class="btn" value="drop">저장하지 않고 처음으로</button><button class="btn main" value="save">저장하고 처음으로</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue));}));
       if(!v||v==='save'&&!await ACT.save())return;}
