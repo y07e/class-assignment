@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dk2lBsvbc0nrI7tDx/IEZZ5UL97dJGGhSVnafwgQcb4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zy0ubqp0kkPKAgW6Hq2LUaPhpmq6FYjpjYNc9cdPZqo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
 <style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
@@ -473,14 +473,14 @@ function resultBook(){
   {name:'통계',rows:[['구분',...classes().map(c=>c+'반'),'합계'],...st.map(r=>[r.t,...r.a,r.a.reduce((a,b)=>a+b,0)])],widths:[18]},{name:'점검',rows:[['수준','기준','내용'],...bad.map(x=>[x.level,x.rule,x.text])],widths:[8,20,80]}]);
 }
 /* --- 학생 조회 준비: 구글 시트에 붙여 넣을 표 --- */
-const lookupRows=()=>[['배정번호','이름','생년월일','반','번호'],...ordered().map(s=>[s.no,s.name,s.birth,s.cls,s.num])];
+const lookupRows=()=>[['배정번호','이름','생년월일','반','번호','출신 초등학교'],...ordered().map(s=>[s.no,s.name,s.birth,s.cls,s.num,s.school])];
 function lookupDlg(){
   const seen=new Map(),why=[];ST.S.forEach(s=>{if(!s.no)why.push(`${s.name}: 배정번호가 없습니다.`);else if(seen.has(s.no))why.push(`${seen.get(s.no)}, ${s.name}: 배정번호 ${s.no}가 같습니다.`);seen.set(s.no,s.name);if(!/^\d{6}$/.test(s.birth))why.push(`${s.name}: 생년월일 6자리가 필요합니다.`);});
   if(why.length){dialog(`<h2>조회 자료를 만들 수 없습니다</h2><p class="gap">명단에서 다음 내용을 고친 뒤 다시 누르세요.</p><ul class="notes">${why.map(w=>`<li>${h(w)}</li>`).join('')}</ul><div class="foot"><button class="btn main">확인</button></div>`);return;}
-  dialog(`<h2>학생 조회 준비</h2><p class="gap">배정번호, 이름, 생년월일, 반, 번호만 담은 표입니다. 표를 복사해 구글 시트 ‘명단’의 A1 칸에 붙여 넣으세요.</p>
+  dialog(`<h2>학생 조회 준비</h2><p class="gap">배정번호, 이름, 생년월일, 반, 번호, 출신 초등학교만 담은 표입니다. 표를 복사해 구글 시트 ‘명단’의 A1 칸에 붙여 넣으세요.</p>
   <p class="sub gap">붙여 넣기 전에 ‘명단’의 이전 내용을 지우세요. 반이 바뀌거나 학생이 추가되면 구글 시트도 함께 고쳐야 합니다. 학교의 개인정보 처리 승인을 먼저 받으세요.</p>
   <p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">닫기</button><button class="btn" type="button" id="xl">엑셀로 저장</button><button class="btn main" type="button" id="cp">표 복사</button></div>`,()=>{
-    $('#no').onclick=shut;$('#xl').onclick=()=>download(writeXlsx([{name:'명단',rows:lookupRows(),widths:[12,12,12,7,7]}]),`${ST.sample?'가상_':''}${ST.year}_조회용_명단.xlsx`,XL);
+    $('#no').onclick=shut;$('#xl').onclick=()=>download(writeXlsx([{name:'명단',rows:lookupRows(),widths:[12,12,12,7,7,16]}]),`${ST.sample?'가상_':''}${ST.year}_조회용_명단.xlsx`,XL);
     $('#cp').onclick=async()=>{const t=lookupRows().map(r=>r.map(v=>String(v).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]+/,'')).join('\t')).join('\n');
       try{await navigator.clipboard.writeText(t);$('#cp').textContent=`${ST.S.length}명 복사됨`;}catch{$('#dlg .err').textContent='복사하지 못했습니다. ‘엑셀로 저장’한 파일에서 표를 복사하세요.';}};});
 }

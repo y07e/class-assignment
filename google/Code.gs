@@ -4,7 +4,7 @@
  * @OnlyCurrentDoc
  */
 const ROSTER = '명단', CONFIG = '설정';
-const HEAD = ['배정번호', '이름', '생년월일', '반', '번호'];
+const HEAD = ['배정번호', '이름', '생년월일', '반', '번호', '출신 초등학교'];
 const MAX_FAIL = 5, LOCK_MIN = 30, BUCKETS = 400, DAY = 24 * 60 * 60 * 1000;
 
 /* ---------- 시트 메뉴 ---------- */
@@ -31,8 +31,10 @@ function setup() {
 function putSample() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), r = ss.getSheetByName(ROSTER), c = ss.getSheetByName(CONFIG), ui = SpreadsheetApp.getUi();
   if (!r || !c) return ui.alert('먼저 ‘1. 처음 설정’을 누르세요.');
-  if (r.getLastRow() > 1) return ui.alert('명단에 이미 자료가 있어 넣지 않았습니다.');
-  const rows = [['27205', '박하윤', '140512', '5', '9'], ['27001', '김가상', '140305', '1', '3'], ['27002', '이시험', '141120', '7', '18']];
+  const rows = [['27205', '박하윤', '140512', '5', '9', '증산초'], ['27001', '김가상', '140305', '1', '3', '양주초'], ['27002', '이시험', '141120', '7', '18', '금오초']];
+  // 가상 학생만 있을 때는 덮어쓰고, 다른 자료가 하나라도 있으면 건드리지 않는다
+  if (readRoster().some(x => !rows.some(v => v[0] === x.no && v[1] === x.name))) return ui.alert('명단에 이미 자료가 있어 넣지 않았습니다.');
+  r.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
   r.getRange(2, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
   const f = d => Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
   c.getRange(3, 2, 2, 1).setNumberFormat('@').setValues([[f(new Date())], [f(new Date(Date.now() + 7 * DAY))]]);
@@ -61,7 +63,7 @@ function readRoster() {
   const r = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ROSTER);
   if (!r || r.getLastRow() < 2) return [];
   return r.getRange(2, 1, r.getLastRow() - 1, HEAD.length).getDisplayValues()
-    .map((v, i) => ({ row: i + 2, no: cleanNo(v[0]), rawNo: v[0].trim(), name: cleanName(v[1]), rawName: v[1].trim(), birth: cleanBirth(v[2]), cls: v[3].trim(), num: v[4].trim() }))
+    .map((v, i) => ({ row: i + 2, no: cleanNo(v[0]), rawNo: v[0].trim(), name: cleanName(v[1]), rawName: v[1].trim(), birth: cleanBirth(v[2]), cls: v[3].trim(), num: v[4].trim(), school: v[5].trim() }))
     .filter(x => x.no || x.name);
 }
 function readConfig() {
@@ -132,7 +134,7 @@ function doPost(e) {
     const hit = readRoster().filter(x => x.no === no && x.name === name && x.birth === birth);
     if (hit.length !== 1) return reply({ ok: false, why: 'none' });
     clearTry(keys);
-    return reply({ ok: true, no: hit[0].rawNo, name: hit[0].rawName, cls: hit[0].cls, num: hit[0].num });
+    return reply({ ok: true, no: hit[0].rawNo, name: hit[0].rawName, cls: hit[0].cls, num: hit[0].num, school: hit[0].school });
   } catch (err) {
     return reply({ ok: false, why: 'error' }); // 오류 내용에 학생 정보가 섞이지 않도록 자세히 알리지 않는다
   }

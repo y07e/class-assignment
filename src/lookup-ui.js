@@ -1,11 +1,11 @@
 const $=s=>document.querySelector(s);let api='',timer;
-const DEMO=[{no:'27205',name:'박하윤',birth:'140512',cls:'5',num:'9'}]; // 구글에 연결하기 전 화면 시험용 가상 학생
+const DEMO=[{no:'27205',name:'박하윤',birth:'140512',cls:'5',num:'9',school:'증산초'}]; // 구글에 연결하기 전 화면 시험용 가상 학생
 const birth6=s=>{const d=String(s).normalize('NFKC').replace(/\D/g,'');return d.length===8?d.slice(2):d;};
 async function call(body){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
   try{const r=await fetch(api,body?{method:'POST',body:JSON.stringify(body),signal:c.signal,credentials:'omit'}:{signal:c.signal,credentials:'omit'});if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}
 }
-function reset(){clearTimeout(timer);$('#form').reset();$('#err').textContent='';$('#who').textContent='';$('#no2').textContent='';$('#room').textContent='?';$('#plate').classList.remove('on');$('#result').hidden=true;$('#form').hidden=false;}
+function reset(){clearTimeout(timer);$('#form').reset();$('#err').textContent='';$('#who').textContent='';$('#no2').textContent=$('#school2').textContent='';$('#room').textContent='?';$('#plate').classList.remove('on');$('#result').hidden=true;$('#form').hidden=false;}
 async function start(){
   const n=$('#notice');
   try{const c=await(await fetch('config.json',{cache:'no-store'})).json();
@@ -24,7 +24,7 @@ $('#form').onsubmit=async e=>{
   b.disabled=true;b.textContent='확인하고 있습니다';
   try{const f=DEMO.find(x=>x.no===q.no&&x.name===q.name&&x.birth===q.birth),s=api?await call(q):f?{ok:true,...f}:{ok:false,why:'none'};
     if(!s.ok)err.textContent=s.why==='locked'?`여러 번 틀려 조회를 잠시 막았습니다. ${s.minutes}분 뒤 다시 조회하세요. 급하면 학교로 문의해 주세요.`:WHY[s.why]||'확인하지 못했습니다. 잠시 뒤 다시 조회하세요.';
-    else{$('#form').reset();$('#form').hidden=true;$('#notice').textContent='';$('#room').textContent=s.cls;$('#who').textContent=`${s.name} 학생은 1학년 ${s.cls}반 ${s.num}번입니다`;$('#no2').textContent=s.no;
+    else{$('#form').reset();$('#form').hidden=true;$('#notice').textContent='';$('#room').textContent=s.cls;$('#who').textContent=`${s.name} 학생은 1학년 ${s.cls}반 ${s.num}번입니다`;$('#no2').textContent=s.no;$('#school2').textContent=s.school||'';$('#sc').hidden=!s.school;
       $('#result').hidden=false;$('#plate').classList.add('on');scrollTo(0,0);$('#result').focus({preventScroll:true});timer=setTimeout(reset,180000);} // 함께 쓰는 컴퓨터를 위해 3분 뒤 지운다
   }catch{err.textContent='연결하지 못했습니다. 인터넷 상태를 확인하고 다시 조회하세요.';}
   b.disabled=false;b.textContent='우리 반 확인하기';

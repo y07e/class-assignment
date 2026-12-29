@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rdYqTdUS6g4ox+VVr7ayKxE/aPtdCGm2EgzGcfnbTLs='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZH/Mf3c/IukD7WYnCXT0Csd1yJ3L9ztpFY64DoJtg3c='; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>신입생 반 배정 조회</title>
 <style>:root{--ink:#1d2b3f;--sub:#566476;--line:#cfd8e1;--plate:#17579b;--red:#b8302a;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:#e9eff3;font-size:17px;line-height:1.6}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;word-break:keep-all}h1,h2,p,dl,dd{margin:0}main{max-width:440px;margin:auto;padding:30px 22px 48px}
@@ -22,18 +22,18 @@ h2{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.4}dl{margi
 <label for="name">이름</label><input id="name" required maxlength="30" autocomplete="off">
 <label for="birth">생년월일 6자리</label><input id="birth" required inputmode="numeric" maxlength="10" placeholder="예: 140305" autocomplete="off">
 <p class="err" id="err" role="alert"></p><button id="go">우리 반 확인하기</button></form>
-<section id="result" hidden tabindex="-1"><h2 id="who"></h2><dl><div><dt>배정번호</dt><dd id="no2"></dd></div></dl><button class="plain" id="again">다른 학생 조회하기</button></section>
+<section id="result" hidden tabindex="-1"><h2 id="who"></h2><dl><div><dt>배정번호</dt><dd id="no2"></dd></div><div id="sc" hidden><dt>출신 초등학교</dt><dd id="school2"></dd></div></dl><button class="plain" id="again">다른 학생 조회하기</button></section>
 <p class="foot">입력한 내용은 학생을 확인하는 데만 쓰고 저장하지 않습니다.</p>
 </main><script>
 "use strict";
 const $=s=>document.querySelector(s);let api='',timer;
-const DEMO=[{no:'27205',name:'박하윤',birth:'140512',cls:'5',num:'9'}]; // 구글에 연결하기 전 화면 시험용 가상 학생
+const DEMO=[{no:'27205',name:'박하윤',birth:'140512',cls:'5',num:'9',school:'증산초'}]; // 구글에 연결하기 전 화면 시험용 가상 학생
 const birth6=s=>{const d=String(s).normalize('NFKC').replace(/\D/g,'');return d.length===8?d.slice(2):d;};
 async function call(body){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
   try{const r=await fetch(api,body?{method:'POST',body:JSON.stringify(body),signal:c.signal,credentials:'omit'}:{signal:c.signal,credentials:'omit'});if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}
 }
-function reset(){clearTimeout(timer);$('#form').reset();$('#err').textContent='';$('#who').textContent='';$('#no2').textContent='';$('#room').textContent='?';$('#plate').classList.remove('on');$('#result').hidden=true;$('#form').hidden=false;}
+function reset(){clearTimeout(timer);$('#form').reset();$('#err').textContent='';$('#who').textContent='';$('#no2').textContent=$('#school2').textContent='';$('#room').textContent='?';$('#plate').classList.remove('on');$('#result').hidden=true;$('#form').hidden=false;}
 async function start(){
   const n=$('#notice');
   try{const c=await(await fetch('config.json',{cache:'no-store'})).json();
@@ -52,7 +52,7 @@ $('#form').onsubmit=async e=>{
   b.disabled=true;b.textContent='확인하고 있습니다';
   try{const f=DEMO.find(x=>x.no===q.no&&x.name===q.name&&x.birth===q.birth),s=api?await call(q):f?{ok:true,...f}:{ok:false,why:'none'};
     if(!s.ok)err.textContent=s.why==='locked'?`여러 번 틀려 조회를 잠시 막았습니다. ${s.minutes}분 뒤 다시 조회하세요. 급하면 학교로 문의해 주세요.`:WHY[s.why]||'확인하지 못했습니다. 잠시 뒤 다시 조회하세요.';
-    else{$('#form').reset();$('#form').hidden=true;$('#notice').textContent='';$('#room').textContent=s.cls;$('#who').textContent=`${s.name} 학생은 1학년 ${s.cls}반 ${s.num}번입니다`;$('#no2').textContent=s.no;
+    else{$('#form').reset();$('#form').hidden=true;$('#notice').textContent='';$('#room').textContent=s.cls;$('#who').textContent=`${s.name} 학생은 1학년 ${s.cls}반 ${s.num}번입니다`;$('#no2').textContent=s.no;$('#school2').textContent=s.school||'';$('#sc').hidden=!s.school;
       $('#result').hidden=false;$('#plate').classList.add('on');scrollTo(0,0);$('#result').focus({preventScroll:true});timer=setTimeout(reset,180000);} // 함께 쓰는 컴퓨터를 위해 3분 뒤 지운다
   }catch{err.textContent='연결하지 못했습니다. 인터넷 상태를 확인하고 다시 조회하세요.';}
   b.disabled=false;b.textContent='우리 반 확인하기';
