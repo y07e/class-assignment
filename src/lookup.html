@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%HASH%'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>신입생 반 배정 조회</title>
+<style>%CSS%</style></head><body><main>
+<p class="school" id="school"></p><h1>신입생 반 배정 조회</h1>
+<div class="hang"><div class="plate" id="plate" aria-hidden="true">1-<span id="room">?</span></div></div>
+<p id="notice" role="status">조회 자료를 불러오고 있습니다.</p>
+<form id="form" hidden autocomplete="off">
+<label for="name">이름</label><input id="name" required maxlength="30" autocomplete="off">
+<label for="birth">생년월일 6자리</label><input id="birth" required inputmode="numeric" maxlength="10" placeholder="예: 140305" autocomplete="off">
+<label for="code">조회번호</label><input id="code" required maxlength="14" placeholder="예: BCDFG-23456" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-describedby="hint"><p class="hint" id="hint">안내표에 적힌 10자리입니다. 대문자와 소문자를 구분하지 않습니다.</p>
+<p class="err" id="err" role="alert"></p><button id="go">우리 반 확인하기</button></form>
+<section id="result" hidden tabindex="-1"><h2 id="who"></h2><dl id="info"></dl><button class="plain" id="again">다른 학생 조회하기</button></section>
+<p class="foot">입력한 내용은 이 기기 안에서만 확인하며 어디에도 전송하거나 저장하지 않습니다.</p>
+</main><script>%JS%</script></body></html>

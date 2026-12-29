@@ -96,7 +96,7 @@ function solve(S,o,attempt=0){
 }
 function numberAll(S,C){for(let c=1;c<=C;c++)S.filter(s=>s.cls===c).sort(byName).forEach((s,k)=>s.num=k+1);}
 /* 출발점을 달리해 여러 번 찾고 가장 좋은 결과를 쓴다 */
-function assign(S,o){let r=null;for(let a=0;a<8;a++){const x=solve(S,o,a);if(!r||x.cost<r.cost)r=x;}S.forEach((s,i)=>s.cls=r.cls[i]+1);numberAll(S,o.classes);return r;}
+function assign(S,o){let r=null;for(let a=0;a<8;a++){const x=solve(S,o,a);if(!r||x.cost<r.cost)r=x;}S.forEach((s,i)=>{s.cls=r.cls[i]+1;s.from=0;s.mate='';});numberAll(S,o.classes);return r;}
 
 /* 점검: 엔진과 별개로 결과만 보고 다시 셈 */
 function check(S,o){
@@ -130,7 +130,7 @@ function addLate(S,o,s){
 }
 
 /* ===== 가상 명단 ===== */
-function makeStudent(o){return Object.assign({id:'s'+Math.random().toString(36).slice(2,10),no:'',name:'',birth:'',school:'',multi:false,korean:false,special:false,care:false,twin:'',sep:'',fix:0,avoid:[],memo:'',cls:0,num:0},o);}
+function makeStudent(o){return Object.assign({id:'s'+Math.random().toString(36).slice(2,10),no:'',name:'',birth:'',school:'',multi:false,korean:false,special:false,care:false,twin:'',sep:'',fix:0,avoid:[],memo:'',code:'',from:0,mate:'',cls:0,num:0},o);}
 function sampleStudents(){
   const r=rng(2028),pick=a=>a[r()*a.length|0],sur='김김김김이이이박박최최정정강조윤장임한오서신권황안송류홍전고문양손배백허남심노하곽성차주우구민진지엄채원천방공'.split('');
   const g1='서지민하예수유채다은가윤나소시아도연주현세보혜정'.split(''),g2='윤은아린연서현진원영빈나율경희인주안솔비'.split('');
@@ -150,5 +150,5 @@ function sampleStudents(){
   for(let k=0;k<6;k++)set(plain[p++],{care:true});
   for(let k=0;k<2;k++)set(plain[p++],{sep:'A'});for(let k=0;k<3;k++)set(plain[p++],{sep:'B'});
   set(plain[p++],{avoid:[3],memo:'교직원 자녀'});
-  return S.sort((a,b)=>ko(a.school,b.school)||byName(a,b));
+  S.sort((a,b)=>ko(a.school,b.school)||byName(a,b));S.forEach((s,i)=>s.no=String(27001+i));return S;
 }

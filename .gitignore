@@ -11,7 +11,15 @@
 !src/ui.js
 !src/style.css
 !src/index.html
+!src/lookup-core.js
+!src/lookup-ui.js
+!src/lookup.css
+!src/lookup.html
+!lookup/
+!lookup/index.html
+!lookup/data.json
 !test/
+!test/lookup.test.mjs
 !test/core.test.mjs
 !test/seeds-a.test.mjs
 !test/seeds-b.test.mjs

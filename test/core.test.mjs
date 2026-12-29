@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
 const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-const M=new Function(f('core.js')+f('io.js')+'return{DEFAULT_OPTS,sampleStudents,assign,check,addLate,makeStudent,rng,cleanBirth,encryptWork,decryptWork,detectHeader,rowsToStudents}')();
+const M=new Function(f('core.js')+f('lookup-core.js')+f('io.js')+'return{DEFAULT_OPTS,sampleStudents,assign,check,addLate,makeStudent,rng,cleanBirth,encryptWork,decryptWork,detectHeader,rowsToStudents}')();
 const viol=(S,o)=>M.check(S,o).filter(x=>x.level==='위반');
 test('같은 편성 번호는 같은 결과',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS(),g=()=>{M.assign(S,o);return S.map(s=>s.cls+'-'+s.num).join();};assert.equal(g(),g());});
 test('확정 뒤 추가해도 기존 반·번호 유지, 동명이인 회피',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS();M.assign(S,o);const a=S.map(s=>s.cls+'-'+s.num).join(),n=S.length;M.addLate(S,o,M.makeStudent({name:'김서연',school:'가람초',birth:'140101'}));assert.equal(S.slice(0,n).map(s=>s.cls+'-'+s.num).join(),a);assert.deepEqual(viol(S,o),[]);});

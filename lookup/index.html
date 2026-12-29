@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ApJUuBfFaOhPXr8qhZBv2BhYaQOb+scjxKpnNF2JQw='; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>신입생 반 배정 조회</title>
+<style>:root{--ink:#1d2b3f;--sub:#566476;--line:#cfd8e1;--plate:#17579b;--red:#b8302a;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:#e9eff3;font-size:17px;line-height:1.6}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;word-break:keep-all}h1,h2,p,dl,dd{margin:0}main{max-width:440px;margin:auto;padding:30px 22px 48px}
+.school{color:var(--sub);font-weight:600;min-height:1.6em}h1{font-size:29px;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.hang{margin:0 -22px;padding:42px 22px 24px;overflow:hidden}.plate{position:relative;background:var(--plate);color:#fff;border-radius:5px;text-align:center;font-size:72px;font-weight:800;line-height:1;padding:24px 0 27px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;transform-origin:50% -60px}
+.plate:before,.plate:after{content:"";position:absolute;width:3px;height:60px;top:-60px;left:20%;background:#8f9fae}.plate:after{left:auto;right:20%}.plate.on{animation:swing 1.1s ease-out}@keyframes swing{0%{transform:rotate(-5deg)}30%{transform:rotate(3.2deg)}55%{transform:rotate(-1.8deg)}78%{transform:rotate(.8deg)}100%{transform:none}}
+form{display:grid}label{font-weight:700;margin-top:15px}input{font:inherit;font-size:19px;width:100%;padding:12px 14px;border:1.5px solid #8fa1b3;border-radius:7px;background:#fff;color:inherit;margin-top:5px}#code{text-transform:uppercase;letter-spacing:.06em}#code::placeholder{letter-spacing:0}::placeholder{color:#75828f}
+.hint{font-size:15px;color:var(--sub);margin-top:5px}.err{color:var(--red);font-weight:600;margin-top:12px}.err:empty{display:none}:focus-visible{outline:3px solid #e39a00;outline-offset:2px}section:focus{outline:0}
+button{font:inherit;font-weight:700;font-size:18px;padding:14px;border-radius:7px;border:0;background:var(--plate);color:#fff;margin-top:20px;cursor:pointer;width:100%}button:disabled{opacity:.6}.plain{background:#fff;color:var(--plate);border:1.5px solid var(--plate)}
+h2{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.4}dl{margin-top:16px;border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line)}dt{color:var(--sub)}dd{font-weight:700;text-align:right}
+#notice:empty{display:none}#notice{background:#fff3c9;padding:12px 15px;font-size:16px}.foot{color:var(--sub);font-size:14.5px;margin-top:28px}
+@media(prefers-reduced-motion:reduce){.plate.on{animation:none}}
+</style></head><body><main>
+<p class="school" id="school"></p><h1>신입생 반 배정 조회</h1>
+<div class="hang"><div class="plate" id="plate" aria-hidden="true">1-<span id="room">?</span></div></div>
+<p id="notice" role="status">조회 자료를 불러오고 있습니다.</p>
+<form id="form" hidden autocomplete="off">
+<label for="name">이름</label><input id="name" required maxlength="30" autocomplete="off">
+<label for="birth">생년월일 6자리</label><input id="birth" required inputmode="numeric" maxlength="10" placeholder="예: 140305" autocomplete="off">
+<label for="code">조회번호</label><input id="code" required maxlength="14" placeholder="예: BCDFG-23456" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-describedby="hint"><p class="hint" id="hint">안내표에 적힌 10자리입니다. 대문자와 소문자를 구분하지 않습니다.</p>
+<p class="err" id="err" role="alert"></p><button id="go">우리 반 확인하기</button></form>
+<section id="result" hidden tabindex="-1"><h2 id="who"></h2><dl id="info"></dl><button class="plain" id="again">다른 학생 조회하기</button></section>
+<p class="foot">입력한 내용은 이 기기 안에서만 확인하며 어디에도 전송하거나 저장하지 않습니다.</p>
+</main><script>
+"use strict";
+/* ===== 조회 자료 암호화. 편성 프로그램과 조회 웹사이트가 함께 쓴다 =====
+   이름·생년월일·조회번호로 만든 열쇠가 있어야만 그 학생의 기록 한 건을 찾고 풀 수 있다.
+   조회번호(28글자 중 10자, 약 48비트)가 무작위라서 파일을 통째로 받아도 대입으로 풀기 어렵다. */
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const CODE_CHARS='23456789BCDFGHJKMNPQRSTVWXYZ',CODE_LEN=10;
+function newCode(){let s='';while(s.length<CODE_LEN)for(const x of crypto.getRandomValues(new Uint8Array(16)))if(x<252&&s.length<CODE_LEN)s+=CODE_CHARS[x%28];return s;}
+const showCode=c=>c.slice(0,5)+'-'+c.slice(5);
+const normCode=s=>String(s).normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const normName=s=>String(s).normalize('NFC').replace(/\s/g,'');
+const normBirth=s=>{const d=String(s).normalize('NFKC').replace(/\D/g,'');return d.length===8?d.slice(2):d;};
+async function lookupKeys(name,birth,code,salt,iter){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(JSON.stringify([normName(name),normBirth(birth),normCode(code)])),'PBKDF2',false,['deriveBits']);
+  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,384));
+  return{id:b64(b.slice(0,16)),key:await crypto.subtle.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])};
+}
+/* list: [{name,birth,code,data}] */
+async function sealLookup(list,meta,iter=200000,progress=()=>{}){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),out=[];
+  for(let p=0;p<list.length;p+=8){
+    out.push(...await Promise.all(list.slice(p,p+8).map(async s=>{const{id,key}=await lookupKeys(s.name,s.birth,s.code,salt,iter),iv=crypto.getRandomValues(new Uint8Array(12)),raw=new TextEncoder().encode(JSON.stringify(s.data)),pad=new Uint8Array(320).fill(32);
+      if(raw.length>pad.length)throw Error('학생 정보가 너무 깁니다: '+s.name);pad.set(raw); // 길이로 내용을 짐작하지 못하게 맞춘다
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,pad)),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return[id,b64(u)];})));
+    progress(Math.min(p+8,list.length));
+  }
+  return{type:'ban-lookup',v:1,...meta,iter,salt:b64(salt),records:Object.fromEntries(out.sort((a,b)=>a[0]<b[0]?-1:1))};
+}
+async function openLookup(file,name,birth,code){
+  const{id,key}=await lookupKeys(name,birth,code,ub64(file.salt),file.iter);if(!Object.hasOwn(file.records,id))return null;
+  const u=ub64(file.records[id]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))));
+}
+const lookupList=(S,meta)=>S.map(s=>({name:s.name,birth:s.birth,code:s.code,data:{name:s.name,cls:s.cls,num:s.num,no:s.no,school:s.school,year:meta.year}}));
+const $=s=>document.querySelector(s);let file=null,timer;
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10); // 한국 날짜
+function reset(){clearTimeout(timer);$('#form').reset();$('#err').textContent='';$('#who').textContent='';$('#info').replaceChildren();$('#room').textContent='?';$('#plate').classList.remove('on');$('#result').hidden=true;$('#form').hidden=!file;}
+async function start(){
+  const n=$('#notice');
+  try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;const f=await r.json();if(f.type!=='ban-lookup')throw 0;
+    $('#school').textContent=`${f.school} ${f.year}학년도`;
+    if(f.until&&today()>f.until){n.textContent='조회 기간이 끝났습니다. 반 배정은 학교로 문의해 주세요.';return;}
+    file=f;n.textContent=f.demo?`시험용 가상 자료입니다. ${f.demo.name}, ${f.demo.birth}, ${showCode(f.demo.code)}을 입력해 보세요.`:'';$('#form').hidden=false;
+  }catch{n.textContent='지금은 조회할 수 없습니다. 조회 기간인지 확인하고 잠시 뒤 다시 열어 주세요.';}
+}
+$('#form').onsubmit=async e=>{
+  e.preventDefault();const err=$('#err'),b=$('#go'),name=$('#name').value,birth=normBirth($('#birth').value),code=normCode($('#code').value);err.textContent='';
+  if(!normName(name)){err.textContent='이름을 입력하세요.';return;}
+  if(birth.length!==6){err.textContent='생년월일을 6자리 숫자로 입력하세요. 예: 140305';return;}
+  if(code.length!==CODE_LEN){err.textContent=`조회번호는 ${CODE_LEN}자리입니다. 안내표를 다시 확인하세요.`;return;}
+  b.disabled=true;b.textContent='확인하고 있습니다';
+  try{const s=await openLookup(file,name,birth,code);
+    if(!s)err.textContent='일치하는 학생이 없습니다. 이름, 생년월일, 조회번호가 안내표와 같은지 확인하세요.';
+    else{$('#form').reset();$('#form').hidden=true;$('#notice').textContent='';$('#room').textContent=s.cls;$('#who').textContent=`${s.name} 학생은 1학년 ${s.cls}반 ${s.num}번입니다`;
+      $('#info').replaceChildren(...[['배정번호',s.no],['출신 초등학교',s.school]].filter(x=>x[1]).map(([t,v])=>{const d=document.createElement('div'),a=document.createElement('dt'),c=document.createElement('dd');a.textContent=t;c.textContent=v;d.append(a,c);return d;}));
+      $('#result').hidden=false;$('#plate').classList.add('on');scrollTo(0,0);$('#result').focus({preventScroll:true});timer=setTimeout(reset,180000);} // 함께 쓰는 컴퓨터를 위해 3분 뒤 지운다
+  }catch{err.textContent='이 브라우저에서는 조회할 수 없습니다. 최신 크롬이나 사파리로 열어 주세요.';}
+  b.disabled=false;b.textContent='우리 반 확인하기';
+};
+$('#again').onclick=()=>{reset();$('#name').focus();};
+addEventListener('pageshow',e=>{if(e.persisted)reset();});start();
+</script></body></html>

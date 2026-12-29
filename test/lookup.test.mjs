@@ -1,0 +1,11 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+const f=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
+const M=new Function(f('src/lookup-core.js')+'return{newCode,normCode,showCode,sealLookup,openLookup,CODE_CHARS}')();
+const list=[['김가상','140305',3],['김가상','140611',5],['이시험','140101',9]].map(([name,birth,cls])=>({name,birth,code:M.newCode(),data:{name,cls}}));
+const file=await M.sealLookup(list,{school:'시험중',year:2027},1000);
+test('세 항목이 맞으면 본인 기록만 열림',async()=>{for(const s of list)assert.deepEqual(await M.openLookup(file,s.name,s.birth,s.code),s.data);});
+test('하나라도 틀리면 열리지 않음',async()=>{const[a,b]=list;assert.equal(await M.openLookup(file,a.name,a.birth,b.code),null);assert.equal(await M.openLookup(file,a.name,b.birth,a.code),null);assert.equal(await M.openLookup(file,'김가짜',a.birth,a.code),null);});
+test('띄어쓰기·소문자·붙임표·8자리 생년월일 허용',async()=>{const a=list[0];assert.ok(await M.openLookup(file,' 김 가상 ','2014-03-05',M.showCode(a.code).toLowerCase()));});
+test('파일에 평문이 없고 기록 길이가 모두 같음',()=>{const t=JSON.stringify(file);for(const s of list)assert.ok(!t.includes(s.name)&&!t.includes(s.code)&&!t.includes(s.birth));assert.equal(new Set(Object.values(file.records).map(v=>v.length)).size,1);});
+test('조회번호 형식과 중복',()=>{const c=Array.from({length:5000},M.newCode);assert.equal(new Set(c).size,5000);assert.ok(c.every(x=>x.length===10&&[...x].every(q=>M.CODE_CHARS.includes(q))));});
+test('공개된 가상 자료의 예시로 조회됨',async()=>{const d=JSON.parse(f('lookup/data.json'));if(!d.demo)return;const s=await M.openLookup(d,d.demo.name,d.demo.birth,d.demo.code);assert.equal(s.name,d.demo.name);assert.ok(s.no);});

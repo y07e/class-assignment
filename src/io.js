@@ -87,13 +87,13 @@ function rowsToStudents(rows,y,map){
     const school=schoolName(at(r,'school'));if(!school)notes.push(`${line}행 ${name}: 출신 초등학교가 없습니다.`);
     const off=v=>flag(v)?v:'';
     S.push(makeStudent({no:at(r,'no'),name,birth:b.v,school,multi:flag(at(r,'multi')),korean:flag(at(r,'korean')),special:flag(at(r,'special')),care:flag(at(r,'care')),twin:off(at(r,'twin')),sep:off(at(r,'sep')).replace(/^분리\s*/,''),fix:parseInt(at(r,'fix'))||0,avoid:splitCodes(at(r,'avoid')).map(v=>parseInt(v)).filter(Boolean),memo:at(r,'memo')}));});
-  const seen=new Map(),who=new Map();S.forEach(s=>{if(s.no){if(seen.has(s.no))notes.push(`배정번호 ${s.no}: ${seen.get(s.no)}, ${s.name} 학생이 같은 번호입니다.`);seen.set(s.no,s.name);}else if(S.some(x=>x.no))notes.push(`${s.name}: 배정번호가 없습니다.`);
+  const seen=new Map(),who=new Map();S.forEach(s=>{if(s.no){if(seen.has(s.no))notes.push(`배정번호 ${s.no}: ${seen.get(s.no)}, ${s.name} 학생이 같은 번호입니다.`);seen.set(s.no,s.name);}
     const k=[s.name,s.birth,s.school].join('|');if(who.has(k))notes.push(`${s.name}(${s.school}): 같은 학생이 두 번 들어 있는지 확인해 주세요.`);who.set(k,1);});
+  const noNo=S.filter(s=>!s.no).length;if(noNo)notes.unshift(`배정번호가 없는 학생이 ${noNo}명입니다. 명단에서 학생을 눌러 넣을 수 있습니다.`);
   if(cut)notes.unshift(`주민번호 뒷자리가 있는 ${cut}명은 앞 6자리만 남기고 바로 버렸습니다. 원본 파일에서도 뒷자리를 지워 주세요.`);
   return{S,notes};
 }
 /* 작업 저장: 비밀번호로 AES-256 암호화 */
-const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyOf(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 async function encryptWork(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000,d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({type:'ban-work',v:1,iter,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(d))});}
 async function decryptWork(text,pw){let f;try{f=JSON.parse(text);}catch{}if(!f||f.type!=='ban-work'||!(f.iter<=2e6))throw Error('이 프로그램에서 저장한 작업 파일이 아닙니다.');
