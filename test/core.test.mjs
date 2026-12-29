@@ -25,3 +25,14 @@ test('쌍둥이를 고르고 빼기',()=>{const o=M.DEFAULT_OPTS(),S=kids('가',
   M.setTwin(S,o,S[0],[]);assert.deepEqual(S.map(w),['','다','나','']);assert.equal(S[3].twin,'');});
 test('자동으로 찾은 쌍둥이를 빼면 다시 나타나지 않음',()=>{const o=M.DEFAULT_OPTS(),S=['최하나','최두나'].map(name=>M.makeStudent({name,birth:'140101',school:'가람초'}));
   assert.equal(M.twinWith(S,o,S[0]).length,1);M.setTwin(S,o,S[0],[]);assert.equal(M.twinWith(S,o,S[1]).length,0);M.setTwin(S,o,S[0],[S[1]]);assert.equal(M.twinWith(S,o,S[1]).length,1);});
+
+test('작은 학교 학생이 나뉜 이유를 알려 줌',()=>{const o=M.DEFAULT_OPTS(),run=(...x)=>M.check(x.map(y=>M.makeStudent({school:'가람초',...y})),o).find(z=>z.rule==='소규모 학교')?.text||'';
+  assert.match(run({name:'김하나',cls:1,twin:'가'},{name:'김두나',cls:2,twin:'가'}),/쌍둥이인 김하나, 김두나 학생을 서로 다른 반에/);
+  assert.match(run({name:'김하나',cls:1,sep:'A'},{name:'박두나',cls:2,sep:'A'}),/떨어뜨리기로 한 김하나, 박두나/);
+  assert.match(run({name:'김하나',cls:1},{name:'김하나',cls:2}),/이름이 같은/);
+  assert.match(run({name:'김하나',cls:1,fix:1},{name:'박두나',cls:2}),/김하나 학생이 1반으로 지정/);
+  assert.match(run({name:'김하나',cls:1},{name:'박두나',cls:2,avoid:[1]}),/박두나 학생은 1반에 넣지 않기로/);
+  assert.match(run({name:'김하나',cls:3,from:2},{name:'박두나',cls:2}),/2반에서 3반으로 직접 옮겼기/);
+  assert.match(run({name:'김하나',cls:1},{name:'박두나',cls:2}),/앞선 기준을 먼저/);
+  assert.equal(run({name:'김하나',cls:1},{name:'박두나',cls:1}),'');
+  assert.match(run({name:'김하나',cls:1,fix:1},{name:'박두나',cls:2},{name:'이세나',cls:2},{name:'최네나',cls:2}),/1반에 혼자입니다. 김하나 학생이 1반으로 지정/);});

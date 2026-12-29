@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/yqLMMZgcZ8gVJOXPrFHwCdXxrCEaP5JQEbGGIowxQE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-runhpIPpUo7M5Exa33ZTfaFApjuRzFvtF9mBbOouLsI='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
 <style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
@@ -214,11 +214,17 @@ function check(S,o){
   const sz=cnt(()=>true).map((k,c)=>k+reduceOf(o,c));
   if(gap(sz)>1)add('위반','학급 인원',`반별 인원 차이가 ${gap(sz)}명입니다(인원 감축 반영 기준).`,'gap'+gap(sz));
   CATS.forEach(([k,label])=>{if(!(k==='multi'?o.rules.multi:o.rules.support))return;const g=gap(cnt(s=>s[k]));if(g>1)add('확인',label+' 배분',`반별 ${label} 학생 수 차이가 ${g}명입니다.`,'gap'+g);});
+  // 같은 학교 학생 g가 왜 나뉘었는지. one을 주면 그 학생과 관련된 이유만 찾는다
+  const why=(g,one)=>{const on=i=>one===undefined||i===one,L=[],n=i=>S[i].name;
+    for(const[k,t]of[['쌍둥이','쌍둥이인'],['분리','떨어뜨리기로 한'],['동명이인','이름이 같은']]){const m=new Set(sep.filter(p=>p.kind===k&&g.includes(p.a)&&g.includes(p.b)&&(on(p.a)||on(p.b))&&S[p.a].cls!==S[p.b].cls).flatMap(p=>[p.a,p.b]));if(m.size)L.push(`${t} ${[...m].map(n).join(', ')} 학생을 서로 다른 반에 두었기 때문입니다.`);}
+    g.filter(on).forEach(i=>{const s=S[i];if(s.fix===s.cls&&s.fix)L.push(`${s.name} 학생이 ${s.fix}반으로 지정되었기 때문입니다.`);else if(s.from)L.push(`${s.name} 학생을 ${s.from}반에서 ${s.cls}반으로 직접 옮겼기 때문입니다.`);
+      const x=[...new Set(g.map(j=>S[j].cls))].filter(c=>c!==s.cls&&(s.avoid||[]).includes(c));if(x.length)L.push(`${s.name} 학생은 ${x.join(', ')}반에 넣지 않기로 했기 때문입니다.`);});
+    return' '+(L.join(' ')||'앞선 기준을 먼저 맞추다 나뉜 것으로 보입니다.');};
   for(const[name,g]of schoolGroups(S)){const a=cnt(s=>s.school===name);
     if(isSmall(g.length,o)){
       if(g.length===1){add('참고','소규모 학교',`${name} 신입생은 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
-      if(g.length<=3&&a.filter(Boolean).length>1)add('확인','소규모 학교',`${name} ${g.length}명이 한 반에 모이지 못했습니다.`,name+'split',g.map(i=>S[i].id));
-      else g.forEach(i=>{if(a[S[i].cls-1]===1)add('확인','소규모 학교',`${nm(S[i])} 학생이 ${S[i].cls}반에 혼자입니다.`,name+S[i].id,[S[i].id]);});
+      if(g.length<=3&&a.filter(Boolean).length>1)add('확인','소규모 학교',`${name} ${g.length}명이 한 반에 모이지 못했습니다.${why(g)}`,name+'split',g.map(i=>S[i].id));
+      else g.forEach(i=>{if(a[S[i].cls-1]===1)add('확인','소규모 학교',`${nm(S[i])} 학생이 ${S[i].cls}반에 혼자입니다.${why(g,i)}`,name+S[i].id,[S[i].id]);});
       if(g.length>3&&Math.max(...a)>3)add('확인','소규모 학교',`${name} 학생이 한 반에 ${Math.max(...a)}명 모여 있습니다.`,name+'many'+Math.max(...a));
     }else if(o.rules.school&&gap(a)>1)add('확인','출신교 배분',`${name}의 반별 인원 차이가 ${gap(a)}명입니다.`,name+gap(a));}
   const lv={위반:0,확인:1,참고:2};return out.sort((a,b)=>lv[a.level]-lv[b.level]);
