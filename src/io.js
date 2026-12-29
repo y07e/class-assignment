@@ -94,6 +94,7 @@ function rowsToStudents(rows,y,map){
   return{S,notes};
 }
 /* 작업 저장: 비밀번호로 AES-256 암호화 */
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyOf(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 async function encryptWork(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000,d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({type:'ban-work',v:1,iter,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(d))});}
 async function decryptWork(text,pw){let f;try{f=JSON.parse(text);}catch{}if(!f||f.type!=='ban-work'||!(f.iter<=2e6))throw Error('이 프로그램에서 저장한 작업 파일이 아닙니다.');

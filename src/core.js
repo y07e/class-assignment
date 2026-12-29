@@ -130,7 +130,7 @@ function addLate(S,o,s){
 }
 
 /* ===== 가상 명단 ===== */
-function makeStudent(o){return Object.assign({id:'s'+Math.random().toString(36).slice(2,10),no:'',name:'',birth:'',school:'',multi:false,korean:false,special:false,care:false,twin:'',sep:'',fix:0,avoid:[],memo:'',code:'',from:0,mate:'',cls:0,num:0},o);}
+function makeStudent(o){return Object.assign({id:'s'+Math.random().toString(36).slice(2,10),no:'',name:'',birth:'',school:'',multi:false,korean:false,special:false,care:false,twin:'',sep:'',fix:0,avoid:[],memo:'',from:0,mate:'',cls:0,num:0},o);}
 function sampleStudents(){
   const r=rng(2028),pick=a=>a[r()*a.length|0],sur='김김김김이이이박박최최정정강조윤장임한오서신권황안송류홍전고문양손배백허남심노하곽성차주우구민진지엄채원천방공'.split('');
   const g1='서지민하예수유채다은가윤나소시아도연주현세보혜정'.split(''),g2='윤은아린연서현진원영빈나율경희인주안솔비'.split('');

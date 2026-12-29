@@ -1,6 +1,6 @@
 /* ===== 화면 ===== */
 const $=s=>document.querySelector(s),h=s=>xe(s).replace(/'/g,'&#39;');
-const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0,url:'https://y07e.github.io/class-assignment/lookup/',until:''});
+const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0});
 let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,onlyMoved=false,bad=[],pend=null;
 const assigned=()=>ST.S.length>0&&ST.S.every(s=>s.cls),inClass=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),classes=()=>Array.from({length:ST.o.classes},(_,i)=>i+1);
 const touch=()=>{dirty=true;};
@@ -166,32 +166,17 @@ function resultBook(){
   ...classes().map(c=>({name:c+'반',title:true,rows:classSheet(c),widths:[7,13,14,12,4,14,9,44]})),
   {name:'통계',rows:[['구분',...classes().map(c=>c+'반'),'합계'],...st.map(r=>[r.t,...r.a,r.a.reduce((a,b)=>a+b,0)])],widths:[18]},{name:'점검',rows:[['수준','기준','내용'],...bad.map(x=>[x.level,x.rule,x.text])],widths:[8,20,80]}]);
 }
-/* --- 학생 조회 준비: 조회번호, 암호화 자료, 안내표 --- */
-const slipOrder=()=>ST.S.slice().sort((a,b)=>ko(a.school,b.school)||byName(a,b));
+/* --- 학생 조회 준비: 구글 시트에 붙여 넣을 표 --- */
+const lookupRows=()=>[['배정번호','이름','생년월일','반','번호'],...ordered().map(s=>[s.no,s.name,s.birth,s.cls,s.num])];
 function lookupDlg(){
-  const miss=ST.S.filter(s=>!/^\d{6}$/.test(s.birth));
-  if(miss.length){dialog(`<h2>생년월일이 필요합니다</h2><p class="gap">다음 학생의 생년월일 6자리를 명단에서 입력하세요.</p><p class="gap">${miss.map(s=>h(s.name)).join(', ')}</p><div class="foot"><button class="btn main">확인</button></div>`);return;}
-  let made=0;ST.S.forEach(s=>{if(!s.code){s.code=newCode();made++;}});if(made)touch();
-  dialog(`<h2>학생 조회 준비</h2><p class="sub">${made?`학생 ${made}명의 조회번호를 만들었습니다. `:''}조회번호는 작업 파일에만 남으므로 끝나면 반드시 ‘작업 저장’을 하세요.</p>
-  <div class="fields gap"><label class="field" style="flex:1 1 320px">조회 웹사이트 주소<input id="lu" value="${h(ST.url)}"></label><label class="field">조회 마감일<input id="ld" type="date" value="${h(ST.until)}"></label></div>
-  <div class="rules gap"><label><span style="flex:1"><b>안내표</b><span class="sub">학생에게 나눠 줄 표입니다. 조회번호가 있고, 반은 적혀 있지 않습니다.</span></span><button class="btn" type="button" id="slip">안내표 인쇄</button></label>
-  <label><span style="flex:1"><b>조회 자료</b><span class="sub">조회 웹사이트에 올릴 암호화 파일(data.json)입니다. 반이나 번호를 바꾸면 다시 만들어 올리세요.</span></span><button class="btn" type="button" id="seal">조회 자료 만들기</button></label>
-  <label><span style="flex:1"><b>조회번호 목록</b><span class="sub">안내표를 잃어버린 학생을 위한 교사용 엑셀입니다. 외부에 올리지 마세요.</span></span><button class="btn" type="button" id="codes">목록 저장</button></label></div>
-  <p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">닫기</button><button class="btn main" type="button" id="sv">작업 저장</button></div>`,()=>{
-    const err=t=>{$('#dlg .err').textContent=t;};
-    $('#no').onclick=shut;$('#sv').onclick=()=>ACT.save();
-    $('#lu').onchange=e=>{ST.url=e.target.value.trim();touch();};$('#ld').onchange=e=>{ST.until=e.target.value;touch();};
-    const ready=()=>{if(!/^https:\/\/\S+$/.test(ST.url)){err('https://로 시작하는 주소를 입력하세요.');return false;}if(!ST.until){err('조회 마감일을 정하세요.');return false;}err('');return true;};
-    $('#slip').onclick=()=>{if(ready()){$('#print').innerHTML=slipHtml();window.print();}};
-    $('#codes').onclick=()=>download(writeXlsx([{name:'조회번호',rows:[['배정번호','이름','생년월일','출신 초등학교','조회번호'],...slipOrder().map(s=>[s.no,s.name,s.birth,s.school,showCode(s.code)])],widths:[12,12,12,16,16]}]),`${ST.sample?'가상_':''}${ST.year}_조회번호_목록.xlsx`,XL);
-    $('#seal').onclick=async e=>{if(!ready())return;const b=e.currentTarget;b.disabled=true;
-      try{const f=await sealLookup(lookupList(ST.S,ST),{school:ST.school,year:ST.year,until:ST.until},200000,n=>{b.textContent=`${n}/${ST.S.length}명`;});download(JSON.stringify(f),'data.json','application/json');toast('조회 자료를 만들었습니다');}catch(x){err(x.message);}
-      b.disabled=false;b.textContent='조회 자료 만들기';};});
-}
-function slipHtml(){
-  const L=slipOrder(),out=[],[y,m,d]=ST.until.split('-').map(Number);
-  for(let p=0;p<L.length;p+=8)out.push(`<section class="slips">${L.slice(p,p+8).map(s=>`<div class="slip"><b>${h(ST.school)} ${ST.year}학년도 신입생 반 배정 조회</b><dl><dt>이름</dt><dd>${h(s.name)}</dd><dt>출신 초등학교</dt><dd>${h(s.school)}</dd><dt>배정번호</dt><dd>${h(s.no||'-')}</dd><dt>조회번호</dt><dd class="code">${showCode(s.code)}</dd></dl><p>${h(ST.url)}</p><p>${y}년 ${m}월 ${d}일까지 이름, 생년월일 6자리, 조회번호로 확인하세요. 조회번호는 다른 사람에게 알려 주지 마세요.</p></div>`).join('')}</section>`);
-  return out.join('');
+  const seen=new Map(),why=[];ST.S.forEach(s=>{if(!s.no)why.push(`${s.name}: 배정번호가 없습니다.`);else if(seen.has(s.no))why.push(`${seen.get(s.no)}, ${s.name}: 배정번호 ${s.no}가 같습니다.`);seen.set(s.no,s.name);if(!/^\d{6}$/.test(s.birth))why.push(`${s.name}: 생년월일 6자리가 필요합니다.`);});
+  if(why.length){dialog(`<h2>조회 자료를 만들 수 없습니다</h2><p class="gap">명단에서 다음 내용을 고친 뒤 다시 누르세요.</p><ul class="notes">${why.map(w=>`<li>${h(w)}</li>`).join('')}</ul><div class="foot"><button class="btn main">확인</button></div>`);return;}
+  dialog(`<h2>학생 조회 준비</h2><p class="gap">배정번호, 이름, 생년월일, 반, 번호만 담은 표입니다. 표를 복사해 구글 시트 ‘명단’의 A1 칸에 붙여 넣으세요.</p>
+  <p class="sub gap">붙여 넣기 전에 ‘명단’의 이전 내용을 지우세요. 반이 바뀌거나 학생이 추가되면 구글 시트도 함께 고쳐야 합니다. 학교의 개인정보 처리 승인을 먼저 받으세요.</p>
+  <p class="err" role="alert"></p><div class="foot"><button class="btn" type="button" id="no">닫기</button><button class="btn" type="button" id="xl">엑셀로 저장</button><button class="btn main" type="button" id="cp">표 복사</button></div>`,()=>{
+    $('#no').onclick=shut;$('#xl').onclick=()=>download(writeXlsx([{name:'명단',rows:lookupRows(),widths:[12,12,12,7,7]}]),`${ST.sample?'가상_':''}${ST.year}_조회용_명단.xlsx`,XL);
+    $('#cp').onclick=async()=>{const t=lookupRows().map(r=>r.map(v=>String(v).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]+/,'')).join('\t')).join('\n');
+      try{await navigator.clipboard.writeText(t);$('#cp').textContent=`${ST.S.length}명 복사됨`;}catch{$('#dlg .err').textContent='복사하지 못했습니다. ‘엑셀로 저장’한 파일에서 표를 복사하세요.';}};});
 }
 function printHtml(){
   const tr=(r,t='td')=>`<tr>${r.map(v=>`<${t}>${h(v)}</${t}>`).join('')}</tr>`;
