@@ -9,7 +9,7 @@ const m=new Function(f('core.js')+f('io.js')+f('ui.js').match(/const XL=.*\n/)[0
 w(new URL('가상명단.xlsx',d),m());console.log('반편성.html, 가상명단.xlsx 생성');
 
 // 조회 웹사이트와 구글 연결 안내서
-const sub=(dir,html,css,js)=>{mkdirSync(new URL(dir+'/',d),{recursive:true});js='\n"use strict";\n'+js;w(new URL(dir+'/index.html',d),f(html).replace('%HASH%',()=>createHash('sha256').update(js).digest('base64')).replace('%CSS%',()=>css).replace('%JS%',()=>js));};
+const sub=(dir,html,css,js)=>{mkdirSync(new URL(dir+'/',d),{recursive:true});js='\n"use strict";\n'+js;w(new URL(dir+'/index.html',d),f(html).replace('%HASH%',()=>createHash('sha256').update(js).digest('base64')).replace('%CSS%',()=>css).replace('%JS%',()=>js).replace('%MARK%',()=>r(new URL('src/school-mark.png',d)).toString('base64')));};
 sub('lookup','lookup.html',f('lookup.css'),f('lookup-ui.js'));
 const gs=r(new URL('google/Code.gs',d),'utf8');
 sub('guide','guide.html',f('guide.css'),'const CODE='+JSON.stringify(gs)+';\n'+f('guide.js'));
