@@ -17,6 +17,32 @@ function twinGroups(S){
   for(const[k,v]of c)if(v.length>1)out.push({key:'후보:'+k,members:v,sure:v.every(i=>YES.test(String(S[i].twin||'').trim()))});
   return out;
 }
+/* 쌍둥이·분리는 명단 파일에서 기호로 적지만 화면에서는 학생을 고른다. 아래 함수들이 고른 학생을 기호로 바꾼다 */
+const newCode=(S,f,abc)=>{const used=new Set(S.flatMap(s=>splitCodes(s[f])));for(let n=1;;n++)for(const c of abc){const k=c+(n>1?n:'');if(!used.has(k))return k;}};
+const twinOf=(S,s)=>twinGroups(S).find(g=>g.members.some(i=>S[i]===s));
+const twinWith=(S,o,s)=>{const g=twinOf(S,s);return g&&o.twinChoice[g.key]!=='no'?g.members.map(i=>S[i]).filter(x=>x!==s):[];};
+function setTwin(S,o,s,P){
+  const abc='가나다라마바사아자차카타파하',g=twinOf(S,s),old=g?g.members.map(i=>S[i]):[],rest=old.filter(x=>x!==s&&!P.includes(x)),coded=g&&g.key.startsWith('기호:'),was=new Set([s,...P].map(x=>x.twin).filter(t=>t&&!YES.test(t)));
+  if(g&&!coded&&rest.length){o.twinChoice[g.key]='no';if(rest.length>1){const c=newCode(S,'twin',abc);rest.forEach(x=>x.twin=c);}}
+  if(P.length){const c=coded&&!rest.length?s.twin:newCode(S,'twin',abc);[s,...P].forEach(x=>x.twin=c);if(o.twinChoice['기호:'+c]==='no'||!was.has(c))delete o.twinChoice['기호:'+c];}else s.twin='';
+  was.forEach(c=>{const L=S.filter(x=>x.twin===c);if(L.length===1)L[0].twin='';});
+}
+const sepWith=(S,s)=>{const k=new Set(splitCodes(s.sep));return k.size?S.filter(x=>x!==s&&splitCodes(x.sep).some(c=>k.has(c))):[];};
+/* s와 떨어뜨릴 학생을 P로 맞춘다. each가 true/false면 P끼리도 떨어뜨리거나 풀고, 없으면 P끼리는 그대로 둔다 */
+function setSep(S,s,P,each){
+  const N=S.map(()=>new Set()),at=new Map(S.map((x,i)=>[x,i])),G=new Map(),link=(a,b,v)=>{if(a!==b){N[a][v?'add':'delete'](b);N[b][v?'add':'delete'](a);}};
+  S.forEach((x,i)=>splitCodes(x.sep).forEach(c=>{G.has(c)||G.set(c,new Set());G.get(c).add(i);}));
+  for(const g of G.values())for(const a of g)for(const b of g)link(a,b,true);
+  const me=at.get(s),p=P.map(x=>at.get(x));[...N[me]].forEach(b=>link(me,b,false));p.forEach(b=>link(me,b,true));
+  if(each!==undefined)for(const a of p)for(const b of p)link(a,b,each);
+  const code=(i,c,v)=>{const L=splitCodes(S[i].sep).filter(k=>k!==c);if(v)L.push(c);S[i].sep=L.join(', ');};
+  for(const[c,g]of G)if([...g].some(a=>[...g].some(b=>a!==b&&!N[a].has(b)))){g.forEach(i=>code(i,c));G.delete(c);}
+  const done=(a,b)=>[...G.values()].some(g=>g.has(a)&&g.has(b));
+  [me,...S.keys()].forEach(a=>N[a].forEach(b=>{if(done(a,b))return;
+    const q=new Set([a,b]);for(const v of N[a])if([...q].every(x=>x!==v&&N[x].has(v)))q.add(v);
+    for(const[c,g]of G)if(g.size>1&&[...g].every(i=>q.has(i))){g.forEach(i=>code(i,c));G.delete(c);}
+    const c=newCode(S,'sep','ABCDEFGHIJKLMNOPQRSTUVWXYZ');q.forEach(i=>code(i,c,true));G.set(c,q);}));
+}
 /* 떨어뜨릴 짝(sep)과 함께 둘 짝(tog) */
 function buildPairs(S,o){
   const sep=[],tog=[],all=(v,f)=>{for(let x=0;x<v.length;x++)for(let y=x+1;y<v.length;y++)f(v[x],v[y]);};

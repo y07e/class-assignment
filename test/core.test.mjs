@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
 const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-const M=new Function(f('core.js')+f('io.js')+'return{DEFAULT_OPTS,sampleStudents,assign,check,addLate,makeStudent,rng,cleanBirth,encryptWork,decryptWork,detectHeader,rowsToStudents}')();
+const M=new Function(f('core.js')+f('io.js')+'return{DEFAULT_OPTS,sampleStudents,assign,check,addLate,makeStudent,rng,cleanBirth,encryptWork,decryptWork,detectHeader,rowsToStudents,twinWith,setTwin,sepWith,setSep}')();
 const viol=(S,o)=>M.check(S,o).filter(x=>x.level==='위반');
 test('같은 편성 번호는 같은 결과',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS(),g=()=>{M.assign(S,o);return S.map(s=>s.cls+'-'+s.num).join();};assert.equal(g(),g());});
 test('확정 뒤 추가해도 기존 반·번호 유지, 동명이인 회피',()=>{const S=M.sampleStudents(),o=M.DEFAULT_OPTS();M.assign(S,o);const a=S.map(s=>s.cls+'-'+s.num).join(),n=S.length;M.addLate(S,o,M.makeStudent({name:'김서연',school:'가람초',birth:'140101'}));assert.equal(S.slice(0,n).map(s=>s.cls+'-'+s.num).join(),a);assert.deepEqual(viol(S,o),[]);});
@@ -8,3 +8,20 @@ test('점검이 실제 위반을 찾아냄',()=>{const S=M.sampleStudents(),o=M.
 test('생년월일 정리와 주민번호 뒷자리 폐기',()=>{for(const[i,v]of[['140305','140305'],['20140305','140305'],['2014-03-05','140305'],['2014. 3. 5.','140305'],['2014년 3월 5일','140305'],['41703','140305'],['140305-4000000','140305'],['1403054000000','140305']])assert.equal(M.cleanBirth(i).v,v,i);assert.ok(M.cleanBirth('141305').bad);});
 test('제목 행과 열 자동 인식',()=>{const R=[['배정 명단'],['연번','배정번호','성명','주민번호 앞자리','출신학교','다문화'],['1','1001','홍 길동','140101','가람초등학교','X']],d=M.detectHeader(R),{S}=M.rowsToStudents(R,d.y,d.map);assert.equal(S[0].no,'1001');assert.equal(S[0].name,'홍길동');assert.equal(S[0].school,'가람초');assert.equal(S[0].multi,false);});
 test('작업 파일 암호화',async()=>{const e=await M.encryptWork({a:'홍길동'},'시험용암호1234');assert.ok(!e.includes('홍길동'));assert.deepEqual(await M.decryptWork(e,'시험용암호1234'),{a:'홍길동'});await assert.rejects(M.decryptWork(e,'틀림'));});
+
+const kids=(...n)=>n.map(name=>M.makeStudent({name})),who=L=>L.map(x=>x.name).sort().join('');
+test('떨어뜨릴 학생을 고르면 정확히 그 짝만 바뀜',()=>{const S=kids('가','나','다','라'),[a,b,c,d]=S,w=x=>who(M.sepWith(S,x));
+  M.setSep(S,a,[b,c]);assert.deepEqual(S.map(w),['나다','가','가','']);
+  M.setSep(S,a,[b,c],true);assert.deepEqual(S.map(w),['나다','가다','가나','']);assert.equal(new Set(S.map(s=>s.sep).filter(Boolean)).size,1);
+  M.setSep(S,a,[b]);assert.deepEqual(S.map(w),['나','가다','나','']);
+  M.setSep(S,d,[a]);assert.deepEqual(S.map(w),['나라','가다','나','가']);
+  for(const x of S)M.setSep(S,x,[]);assert.ok(S.every(s=>s.sep===''));});
+test('무작위로 여러 번 고쳐도 떨어뜨릴 짝이 어긋나지 않음',()=>{const S=kids(...'가나다라마바사'),r=M.rng(7),E=new Set(),k=(i,j)=>i<j?i+'-'+j:j+'-'+i;
+  for(let t=0;t<300;t++){const i=r()*7|0,P=[0,1,2,3,4,5,6].filter(j=>j!==i&&r()<.35),e=[true,false,undefined][r()*3|0];for(let j=0;j<7;j++)if(j!==i)E[P.includes(j)?'add':'delete'](k(i,j));if(e!==undefined)P.forEach(x=>P.forEach(y=>x!==y&&E[e?'add':'delete'](k(x,y))));
+    M.setSep(S,S[i],P.map(j=>S[j]),e);const got=new Set();S.forEach((s,x)=>M.sepWith(S,s).forEach(y=>got.add(k(x,S.indexOf(y)))));assert.deepEqual([...got].sort(),[...E].sort());}});
+test('쌍둥이를 고르고 빼기',()=>{const o=M.DEFAULT_OPTS(),S=kids('가','나','다','라'),w=x=>who(M.twinWith(S,o,x));
+  M.setTwin(S,o,S[0],[S[1],S[2]]);assert.deepEqual(S.map(w),['나다','가다','가나','']);
+  M.setTwin(S,o,S[0],[S[3]]);assert.deepEqual(S.map(w),['라','다','나','가']);
+  M.setTwin(S,o,S[0],[]);assert.deepEqual(S.map(w),['','다','나','']);assert.equal(S[3].twin,'');});
+test('자동으로 찾은 쌍둥이를 빼면 다시 나타나지 않음',()=>{const o=M.DEFAULT_OPTS(),S=['최하나','최두나'].map(name=>M.makeStudent({name,birth:'140101',school:'가람초'}));
+  assert.equal(M.twinWith(S,o,S[0]).length,1);M.setTwin(S,o,S[0],[]);assert.equal(M.twinWith(S,o,S[1]).length,0);M.setTwin(S,o,S[0],[S[1]]);assert.equal(M.twinWith(S,o,S[1]).length,1);});
