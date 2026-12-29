@@ -21,9 +21,15 @@ function render(){
   $('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();
 }
 function vList(){
-  if(!ST.S.length)return`<div class="narrow"><div class="signs" aria-hidden="true">${classes().map(c=>`<span class="plate">1 - ${c}</span>`).join('')}</div>
-  <h2>초등학교 배정 명단을 불러오세요</h2><p class="sub lead">명단은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다. 주민번호 뒷자리는 넣지 마세요.</p>
-  <div class="drop" id="drop"><h3>엑셀(.xlsx)이나 CSV 파일을 여기에 놓으세요</h3><div class="bar"><button class="btn main" data-act="pick">명단 파일 선택</button><button class="btn" data-act="template">빈 양식 받기</button><button class="btn" data-act="sample">가상 명단으로 시험하기</button></div></div></div>`;
+  if(!ST.S.length){
+    const row=(v,c)=>`<tr${c?` class="${c}"`:''}>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`,E=['','','',''];
+    return`<div class="start"><div class="intro"><h2>신입생 명단을 넣으면 반 편성이 시작됩니다</h2>
+    <p class="sub">초등학교 배정 명단 파일을 고르세요. 명단은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다.</p>
+    <button class="btn main big" data-act="pick">명단 파일 선택</button>
+    <dl><div><dt>명단 파일이 아직 없다면</dt><dd><button class="btn text" data-act="template">빈 양식 받기</button></dd></div><div><dt>먼저 써 보고 싶다면</dt><dd><button class="btn text" data-act="sample">가상 명단으로 시험하기</button></dd></div></dl></div>
+    <div class="sheet" id="drop"><table><caption>명단에 필요한 항목 (예시)</caption><thead><tr>${['배정번호','이름','생년월일','출신 초등학교'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${row(['27001','김가상','140305','양주초'])}${row(['27002','이시험','141120','금오초'])}${row(['27003','박예시','140512','증산초'])}</tbody><tbody aria-hidden="true">${row(E).repeat(5)}</tbody></table>
+    <p class="here"><b>명단 파일을 여기에 놓아도 됩니다</b>엑셀(.xlsx), CSV</p><p class="warn">주민번호 뒷자리는 넣지 마세요.</p></div></div>`;
+  }
   const q=find.trim(),L=ST.S.filter(s=>!q||[s.name,s.no,s.school].some(v=>String(v).includes(q))),sg=[...schoolGroups(ST.S)];
   return`<div class="bar"><h2>신입생 ${ST.S.length}명${ST.sample?' (가상 명단)':''}</h2><span class="push"></span><button class="btn" data-act="pick">다른 명단 불러오기</button><button class="btn" data-act="add">${ST.done?'추가 배정 학생 넣기':'학생 추가'}</button><button class="btn main" data-step="rule">기준 정하기</button></div>
   <p class="sub lead">학생을 누르면 특수교육, 분리, 지정 반 등을 입력할 수 있습니다. 같은 초등학교가 다른 이름으로 나뉘어 있지 않은지 확인하세요.</p>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VspgasItZN2/9C7eOJYRcJ8hSpxYThmFXWs30p4h5nE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Q/dy64I5vQxmrBmdGzbzo4HJ/8Zvkcb9wEHrP66R7k='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
 <style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
@@ -14,8 +14,14 @@ nav{display:flex;gap:30px;margin-top:12px;overflow-x:auto}nav button{border:0;ba
 main{padding:26px 28px 60px;max-width:1720px;margin:auto}.narrow{max-width:980px;margin:auto}
 h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}h3{font-size:17px;font-weight:700}.sub{color:var(--sub)}.lead{margin-top:6px;max-width:44em}
 .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar .push{margin-left:auto}.gap{margin-top:18px}.gap2{margin-top:32px}
-.drop{border:2px dashed #8fa6bc;background:var(--paper);border-radius:10px;padding:38px 24px;text-align:center;margin-top:22px}.drop.over{border-color:var(--plate);background:#f1f7fd}.drop .bar{justify-content:center;margin-top:16px}
-.signs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.plate{background:var(--plate);color:#fff;white-space:nowrap;border-radius:3px;font-weight:800;letter-spacing:-.01em;position:relative;font-variant-numeric:tabular-nums}.signs .plate{padding:7px 17px;font-size:21px}
+.start{max-width:1180px;margin:clamp(0px,5vh,56px) auto 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,76px);align-items:center}
+.intro h2{font-size:clamp(27px,2.9vw,38px);line-height:1.28;text-wrap:balance}.intro .sub{font-size:16px;margin-top:14px}.btn.big{font-size:18px;padding:13px 30px;margin-top:26px}
+.intro dl{margin:30px 0 0;border-top:1px solid var(--line)}.intro dl div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line)}.intro dt{color:var(--sub)}.intro dd{margin:0}.intro .btn.text{padding-inline:0}
+.sheet{position:relative;background:var(--paper);border:1px solid #b9c6d3;border-radius:3px;padding:20px 24px 14px;box-shadow:9px 9px 0 #d7e0e8}.sheet table{width:100%;table-layout:fixed;border-collapse:collapse}.sheet caption{text-align:left;font-weight:700;padding-bottom:12px}
+.sheet th,.sheet td{position:static;height:38px;padding:0 10px;text-align:left;border:1px solid var(--line);font-variant-numeric:tabular-nums}.sheet th{background:var(--plate);border-color:var(--plate);color:#fff;font-weight:700}.sheet td{color:var(--sub);background:none}.sheet th{white-space:normal;line-height:1.3}.sheet th:last-child{width:31%}
+.here{position:absolute;left:50%;bottom:91px;transform:translateX(-50%);width:min(340px,82%);background:var(--paper);border:2px dashed #7f98b0;border-radius:8px;padding:15px 12px;text-align:center;color:var(--sub)}.here b{display:block;color:var(--ink);font-size:17px}.warn{color:var(--sub);margin-top:12px}
+.sheet.over{border-color:var(--plate)}.sheet.over .here{border-color:var(--plate);background:var(--mark);color:var(--ink)}
+.plate{background:var(--plate);color:#fff;white-space:nowrap;border-radius:3px;font-weight:800;letter-spacing:-.01em;position:relative;font-variant-numeric:tabular-nums}
 .scroll{overflow:auto;background:var(--paper);border:1px solid var(--line);max-height:66vh}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 11px;text-align:left;border-bottom:1px solid #e4eaf0;white-space:nowrap}thead th{position:sticky;top:0;background:#f3f6f9;font-weight:700;z-index:1}td.n,th.n{text-align:right}tbody tr.pick{cursor:pointer}tbody tr.pick:hover{background:#f1f7fd}td.warn{background:#fff0c2;font-weight:700}
 .rules{background:var(--paper);border:1px solid var(--line);padding:0 20px}.rules label{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e4eaf0;align-items:flex-start}.rules label:last-child{border:0}.rules input{margin-top:3px}.rules b{display:block}
@@ -39,6 +45,7 @@ dialog.wide{width:min(960px,calc(100vw - 28px))}.mv{display:grid;grid-template-c
 @media(max-width:720px){.mv{grid-template-columns:1fr;gap:16px}.me{border-right:0;padding:0}.cands{max-height:none}}
 #print{display:none}
 @media(max-width:720px){header{padding-inline:16px}.top h1{flex:1 1 calc(100% - 60px);font-size:19px}main{padding:20px 16px 50px}.issues li{grid-template-columns:52px 1fr}.issues li span:last-child{grid-column:1/-1}h2{font-size:23px}}
+@media(max-width:860px){.start{grid-template-columns:1fr;gap:34px;margin-top:0}.sheet{padding:16px 14px 12px;margin-right:9px}.sheet th,.sheet td{padding:0 6px;font-size:14px}.btn.big{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{@page{size:A4;margin:14mm}:root{background:#fff}header,main,#toast,#tip,dialog{display:none!important}#print{display:block}#print section{break-after:page}#print section:last-child{break-after:auto}#print h2{text-align:center;font-size:20pt;margin-bottom:5mm}#print .pair{display:flex;gap:6mm;align-items:flex-end}#print table{font-size:10.5pt;width:auto}#print .names{flex:0 0 102mm}#print .sums{flex:1;min-width:0}#print th,#print td{border:1px solid #333;padding:0 1.5mm;height:7.3mm;text-align:center;position:static;background:none;line-height:1.25}#print .sums td:last-child{white-space:normal}}
 </style></head><body>
@@ -327,9 +334,15 @@ function render(){
   $('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();
 }
 function vList(){
-  if(!ST.S.length)return`<div class="narrow"><div class="signs" aria-hidden="true">${classes().map(c=>`<span class="plate">1 - ${c}</span>`).join('')}</div>
-  <h2>초등학교 배정 명단을 불러오세요</h2><p class="sub lead">명단은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다. 주민번호 뒷자리는 넣지 마세요.</p>
-  <div class="drop" id="drop"><h3>엑셀(.xlsx)이나 CSV 파일을 여기에 놓으세요</h3><div class="bar"><button class="btn main" data-act="pick">명단 파일 선택</button><button class="btn" data-act="template">빈 양식 받기</button><button class="btn" data-act="sample">가상 명단으로 시험하기</button></div></div></div>`;
+  if(!ST.S.length){
+    const row=(v,c)=>`<tr${c?` class="${c}"`:''}>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`,E=['','','',''];
+    return`<div class="start"><div class="intro"><h2>신입생 명단을 넣으면 반 편성이 시작됩니다</h2>
+    <p class="sub">초등학교 배정 명단 파일을 고르세요. 명단은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다.</p>
+    <button class="btn main big" data-act="pick">명단 파일 선택</button>
+    <dl><div><dt>명단 파일이 아직 없다면</dt><dd><button class="btn text" data-act="template">빈 양식 받기</button></dd></div><div><dt>먼저 써 보고 싶다면</dt><dd><button class="btn text" data-act="sample">가상 명단으로 시험하기</button></dd></div></dl></div>
+    <div class="sheet" id="drop"><table><caption>명단에 필요한 항목 (예시)</caption><thead><tr>${['배정번호','이름','생년월일','출신 초등학교'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${row(['27001','김가상','140305','양주초'])}${row(['27002','이시험','141120','금오초'])}${row(['27003','박예시','140512','증산초'])}</tbody><tbody aria-hidden="true">${row(E).repeat(5)}</tbody></table>
+    <p class="here"><b>명단 파일을 여기에 놓아도 됩니다</b>엑셀(.xlsx), CSV</p><p class="warn">주민번호 뒷자리는 넣지 마세요.</p></div></div>`;
+  }
   const q=find.trim(),L=ST.S.filter(s=>!q||[s.name,s.no,s.school].some(v=>String(v).includes(q))),sg=[...schoolGroups(ST.S)];
   return`<div class="bar"><h2>신입생 ${ST.S.length}명${ST.sample?' (가상 명단)':''}</h2><span class="push"></span><button class="btn" data-act="pick">다른 명단 불러오기</button><button class="btn" data-act="add">${ST.done?'추가 배정 학생 넣기':'학생 추가'}</button><button class="btn main" data-step="rule">기준 정하기</button></div>
   <p class="sub lead">학생을 누르면 특수교육, 분리, 지정 반 등을 입력할 수 있습니다. 같은 초등학교가 다른 이름으로 나뉘어 있지 않은지 확인하세요.</p>
