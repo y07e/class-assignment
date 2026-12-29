@@ -157,13 +157,13 @@ function excelDlg(){
 const bySchool=c=>[...schoolGroups(inClass(c))].map(([n,g])=>[n,g.length,g.map(i=>inClass(c)[i].name).join(', ')]);
 const SPARE=3;
 function classSheet(c){
-  const L=[...inClass(c).map(s=>[s.num,s.name,s.school||' ',' ']),...Array(SPARE).fill([' ',' ',' ',' '])],R=[...bySchool(c),['합계',inClass(c).length,' ']];
-  return[[`${ST.year}학년도 1학년 ${c}반 명렬표`],['학번','성명','초등학교','비고','','초등학교','인원수','명단'],...Array.from({length:Math.max(L.length,R.length)},(_,i)=>[...(L[i]||['','','','']),'',...(R[i]||[])])];
+  const L=[...inClass(c).map(s=>[s.num,s.name,s.no||' ',s.school||' ',' ']),...Array(SPARE).fill([' ',' ',' ',' ',' '])],R=[...bySchool(c),['합계',inClass(c).length,' ']];
+  return[[`${ST.year}학년도 1학년 ${c}반 명렬표`],['학번','성명','배정번호','초등학교','비고','','초등학교','인원수','명단'],...Array.from({length:Math.max(L.length,R.length)},(_,i)=>[...(L[i]||['','','','','']),'',...(R[i]||[])])];
 }
 const ordered=()=>classes().flatMap(inClass);
 function resultBook(){
   const st=statRows();return writeXlsx([{name:'전체',rows:[['반','번호',...HEAD,'직접 옮김'],...ordered().map(s=>[s.cls,s.num,...rosterRow(s),s.from?`${s.from}반에서`:''])],widths:[6,6,11,11,11,16,9,12,10,15,9,8,9,9,18,11]},
-  ...classes().map(c=>({name:c+'반',title:true,rows:classSheet(c),widths:[7,13,14,12,4,14,9,44]})),
+  ...classes().map(c=>({name:c+'반',title:true,rows:classSheet(c),widths:[7,13,12,14,12,4,14,9,44]})),
   {name:'통계',rows:[['구분',...classes().map(c=>c+'반'),'합계'],...st.map(r=>[r.t,...r.a,r.a.reduce((a,b)=>a+b,0)])],widths:[18]},{name:'점검',rows:[['수준','기준','내용'],...bad.map(x=>[x.level,x.rule,x.text])],widths:[8,20,80]}]);
 }
 /* --- 학생 조회 준비: 구글 시트에 붙여 넣을 표 --- */
@@ -180,7 +180,7 @@ function lookupDlg(){
 }
 function printHtml(){
   const tr=(r,t='td')=>`<tr>${r.map(v=>`<${t}>${h(v)}</${t}>`).join('')}</tr>`;
-  return classes().map(c=>{const L=inClass(c);return`<section><h2>${ST.year}학년도 1학년 ${c}반 명렬표</h2><div class="pair"><table class="names"><thead>${tr(['학번','성명','초등학교','비고'],'th')}</thead><tbody>${L.map(s=>tr([s.num,s.name,s.school,''])).join('')}${tr(['','','','']).repeat(SPARE)}</tbody></table><table class="sums"><thead>${tr(['초등학교','인원수','명단'],'th')}</thead><tbody>${bySchool(c).map(r=>tr(r)).join('')}${tr(['합계',L.length,''])}</tbody></table></div></section>`;}).join('');
+  return classes().map(c=>{const L=inClass(c);return`<section><h2>${ST.year}학년도 1학년 ${c}반 명렬표</h2><div class="pair"><table class="names"><thead>${tr(['학번','성명','배정번호','초등학교','비고'],'th')}</thead><tbody>${L.map(s=>tr([s.num,s.name,s.no,s.school,''])).join('')}${tr(['','','','','']).repeat(SPARE)}</tbody></table><table class="sums"><thead>${tr(['초등학교','인원수','명단'],'th')}</thead><tbody>${bySchool(c).map(r=>tr(r)).join('')}${tr(['합계',L.length,''])}</tbody></table></div></section>`;}).join('');
 }
 function printLists(){$('#print').innerHTML=printHtml();window.print();}
 
