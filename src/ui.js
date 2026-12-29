@@ -1,7 +1,7 @@
 /* ===== 화면 ===== */
 const $=s=>document.querySelector(s),h=s=>xe(s).replace(/'/g,'&#39;');
 const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0});
-let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null;
+let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null,seen=new Set();
 const assigned=()=>ST.S.length>0&&ST.S.every(s=>s.cls),inClass=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),classes=()=>Array.from({length:ST.o.classes},(_,i)=>i+1);
 const touch=()=>{dirty=true;};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800);};
@@ -20,7 +20,7 @@ function head(){
   const t=[['list','1. 명단'],['rule','2. 기준'],['result','3. 편성 결과']].map(([k,t])=>`<button data-step="${k}" ${step===k?'aria-current="page"':''} ${k!=='list'&&!ST.S.length||k==='result'&&!assigned()?'disabled':''}>${t}</button>`).join('');
   if(head.t!==t)$('nav').innerHTML=head.t=t;
 }
-function render(){bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();}
+function render(){bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();fit();}
 function vList(){
   if(!ST.S.length){
     const row=(v,c)=>`<tr${c?` class="${c}"`:''}>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`,E=['','','',''];
@@ -62,25 +62,47 @@ function vRule(){
   <div class="rooms" id="rooms">${vRooms()}</div><button class="btn main big" data-act="run" ${off}>${runText()}</button></aside></div>`;
 }
 function vResult(){
-  const v=bad.filter(x=>x.level==='위반').length,w=bad.filter(x=>x.level==='확인').length;
-  return`<div class="bar"><h2>${ST.done?'확정된 편성':'편성 결과'}${ST.sample?' (가상 명단)':''}</h2><span class="push"></span>
-  ${ST.done?'<button class="btn" data-act="open">확정 풀기</button><button class="btn" data-act="add">추가 배정 학생 넣기</button><button class="btn" data-act="lookup">학생 조회 준비</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button><button class="btn" data-act="confirm">편성 확정</button>`}
-  <button class="btn" data-act="print">명렬표 인쇄</button><button class="btn main" data-act="excel">엑셀로 저장</button></div>
-  <div class="state"><b class="${v?'badc':'good'}">${v?`반드시 고칠 곳 ${v}건`:'필수 기준을 모두 지켰습니다'}</b>${w?`<span>살펴볼 곳 ${w}건</span>`:''}<span class="sub">편성 번호 ${ST.o.seed}, 최초 배열에서 ${ST.moved}명 조정</span></div>
-  <div class="bar gap"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['stat','통계'],['check',`점검 ${bad.length}건`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름, 배정번호, 학교 찾기" aria-label="찾기"><label class="bar"><input type="checkbox" id="nos" ${showNo?'checked':''}>배정번호 표시</label><label class="bar"><input type="checkbox" id="tags" ${showTags?'checked':''}>학생 특성 표시</label>${movedKids().length?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>직접 옮긴 ${movedKids().length}명만 보기</label>`:''}`:''}</div>
+  const n=l=>bad.filter(x=>x.level===l).length,v=n('위반'),w=n('확인'),L=classes().map(c=>inClass(c).length),lo=Math.min(...L),hi=Math.max(...L),mk=movedKids().length;
+  return`<div class="verdict"><div><h2 class="${v?'badc':''}">${v?`반드시 고칠 곳이 ${v}건 있습니다`:ST.done?'편성을 확정했습니다':'필수 기준을 모두 지켰습니다'}</h2>
+  <p class="sub">${ST.done&&v?'이미 확정한 편성입니다. ':''}${ST.sample?'가상 명단 ':''}${ST.S.length}명을 ${ST.o.classes}개 반에 ${lo===hi?lo:lo+'~'+hi}명씩 나눴습니다.${v||w?` <button class="btn text" data-tab="check">${v?'고칠 곳 보기':`살펴볼 곳 ${w}건 보기`}</button>`:''}</p></div>
+  <div class="bar"><button class="btn" data-act="print">명렬표 인쇄</button><button class="btn" data-act="excel">엑셀로 저장</button>${ST.done?'<button class="btn main" data-act="lookup">학생 조회 준비</button>':'<button class="btn main" data-act="confirm">편성 확정</button>'}</div></div>
+  <div class="bar tools"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['stat','통계'],['check',`점검 ${bad.length}건`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름, 배정번호, 학교 찾기" aria-label="찾기">${find.trim()?`<span role="status">${ST.S.filter(hit).length}명 찾음</span>`:''}<label class="bar"><input type="checkbox" id="nos" ${showNo?'checked':''}>배정번호</label><label class="bar"><input type="checkbox" id="tags" ${showTags?'checked':''}>학생 특성</label>${mk?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>직접 옮긴 ${mk}명만 보기</label>`:''}`:''}<span class="push"></span>
+  ${ST.done?'<button class="btn" data-act="add">추가 배정 학생 넣기</button><button class="btn" data-act="open">확정 풀기</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button>`}</div>
   ${{board:vBoard,stat:vStat,check:vCheck}[tab]()}`;
 }
+const hit=s=>{const q=find.trim();return!!q&&(s.name.includes(q)||s.school.includes(q)||String(s.no).includes(q));};
 function vBoard(){
-  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids)),q=find.trim();
+  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids));
   const{sep}=buildPairs(ST.S,ST.o),dup=new Set(sep.filter(p=>p.kind==='동명이인').flatMap(p=>[p.a,p.b]).map(i=>ST.S[i].id)),tw=new Set(twinGroups(ST.S).filter(g=>ST.o.twinChoice[g.key]!=='no').flatMap(g=>g.members).map(i=>ST.S[i].id));
-  return`${showTags?'<p class="sub gap">다: 다문화, 한: 한국어, 특: 특수교육, 건: 건강·생활, 쌍: 쌍둥이, 동: 동명이인, 분: 분리</p>':''}${ST.done?'':'<p class="gap"><b>바꾸고 싶은 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다. 직접 옮긴 학생은 <span class="movedkey">이 색</span>으로 표시됩니다.</p>'}<div class="board ${onlyMoved&&movedKids().length?'only':''}" style="--c:${ST.o.classes}">${classes().map(c=>{const L=inClass(c);return`<section class="room" aria-label="${c}반"><div class="sign"><span class="plate">1 - ${c}</span><small>${L.length}명</small></div>${L.map(s=>`<button class="kid ${ids.has(s.id)?'bad':''} ${q&&(s.name.includes(q)||s.school.includes(q)||String(s.no).includes(q))?'hit':''} ${s.from?'moved':''}" data-move="${h(s.id)}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span>${showNo&&s.no?`<span class="an">${h(s.no)}</span>`:''}${showTags?`<span class="tags">${[[s.multi,'다'],[s.korean,'한'],[s.special,'특'],[s.care,'건'],[tw.has(s.id),'쌍'],[dup.has(s.id),'동'],[s.sep,'분'],[ids.has(s.id),'위반','vio'],[s.from,s.from+'반에서']].filter(x=>x[0]).map(x=>`<span class="tag ${x[2]||''}">${x[1]}</span>`).join('')}</span>`:''}</button>`).join('')}</section>`;}).join('')}</div>`;
+  const T=[['다','다문화',s=>s.multi],['한','한국어 지원',s=>s.korean],['특','특수교육',s=>s.special],['건','건강·생활',s=>s.care],['쌍','쌍둥이',s=>tw.has(s.id)],['동','동명이인',s=>dup.has(s.id)],['분','분리',s=>s.sep]];
+  const tags=s=>{const m=T.filter(x=>x[2](s)).map(x=>x[0]).join('');return(m?`<span class="tag">${m}</span>`:'')+(ids.has(s.id)?'<span class="tag vio">위반</span>':'')+(s.from?`<span class="tag mvt">${s.from}반에서</span>`:'');};
+  const kid=s=>`<button class="kid ${ids.has(s.id)?'bad':''} ${hit(s)||seen.has(s.id)?'hit':''} ${s.from?'moved':''}" data-move="${h(s.id)}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span>${showNo&&s.no?`<span class="an">${h(s.no)}</span>`:''}${showTags&&tags(s)?`<span class="tags">${tags(s)}</span>`:''}</button>`;
+  const C=classes(),rows=Math.max(...C.map(c=>inClass(c).length));
+  return`<div class="hint"><p>${ST.done?'이름을 누르면 학생 정보를 볼 수 있습니다.':'<b>바꾸고 싶은 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다.'}</p>${showTags?`<ul class="key" aria-label="학생 특성 표시">${T.filter(x=>ST.S.some(x[2])).map(x=>`<li><span class="tag">${x[0]}</span>${x[1]}</li>`).join('')}</ul>`:''}</div>
+  <div class="hall ${onlyMoved&&movedKids().length?'only':''}" style="--c:${C.length};--r:${rows}"><div class="signs">${C.map(c=>`<div class="sign"><span class="plate">1 - ${c}</span><small>${inClass(c).length}명</small></div>`).join('')}</div>
+  <div class="board">${C.map(c=>`<section class="room" aria-label="${c}반">${inClass(c).map(kid).join('')}</section>`).join('')}</div></div>
+  <p class="sub gap">편성 번호 ${ST.o.seed}. 가나다순으로 나눈 처음 배열에서 ${ST.moved}명을 조정했습니다.</p>`;
 }
 function statRows(){
   const C=classes(),row=(t,f,limit)=>({t,a:C.map(c=>ST.S.filter(s=>s.cls===c&&f(s)).length),limit});
   return[row('학급 인원',()=>true),...CATS.map(([k,t])=>row(t,s=>s[k],true)),...[...schoolGroups(ST.S)].map(([n,g])=>row(n,s=>s.school===n,!isSmall(g.length,ST.o)))];
 }
-function vStat(){return`<div class="scroll gap"><table><thead><tr><th>구분</th>${classes().map(c=>`<th class="n">${c}반</th>`).join('')}<th class="n">합계</th></tr></thead><tbody>${statRows().map(r=>{const w=r.limit&&Math.max(...r.a)-Math.min(...r.a)>1;return`<tr><th>${h(r.t)}</th>${r.a.map(n=>`<td class="n ${w&&(n===Math.max(...r.a)||n===Math.min(...r.a))?'warn':''}">${n||'<span class="sub">0</span>'}</td>`).join('')}<td class="n"><b>${r.a.reduce((a,b)=>a+b,0)}</b></td></tr>`;}).join('')}</tbody></table></div><p class="sub gap">노란 칸은 반별 차이가 2명 이상인 항목입니다. 소규모 학교는 2명 이상 묶으므로 표시하지 않습니다.</p>`;}
-function vCheck(){return bad.length?`<ul class="issues gap">${bad.map(x=>`<li><span class="lv ${x.level==='위반'?'badc':''}">${x.level}</span><b>${h(x.rule)}</b><span>${h(x.text)}</span></li>`).join('')}</ul>`:'<p class="gap">어긋난 기준이 없습니다.</p>';}
+function vStat(){
+  const R=statRows(),k=1+CATS.length,sum=r=>r.a.reduce((a,b)=>a+b,0),n=ST.o.classes+2;
+  const row=(r,shade)=>{const hi=Math.max(...r.a),lo=Math.min(...r.a),w=r.limit&&hi-lo>1;return`<tr><th scope="row">${h(r.t)}</th>${r.a.map(x=>`<td class="n ${w&&(x===hi||x===lo)?'warn':shade&&x?'s'+Math.min(x,4):''} ${x?'':'zero'}">${x}</td>`).join('')}<td class="n sum">${sum(r)}</td></tr>`;};
+  const group=(t,L,shade)=>`<tbody><tr class="part"><th colspan="${n}" scope="rowgroup">${t}</th></tr>${L.map(r=>row(r,shade)).join('')}</tbody>`;
+  return`<div class="hall stat"><table><thead><tr><th>구분</th>${classes().map(c=>`<th class="n"><span class="plate">1 - ${c}</span></th>`).join('')}<th class="n">합계</th></tr></thead>
+  ${group('학급 인원과 지원 대상',R.slice(0,k))}${group('출신 초등학교 (신입생이 많은 순)',R.slice(k).sort((a,b)=>sum(b)-sum(a)),true)}</table></div>
+  <p class="sub gap">파란색이 진할수록 같은 초등학교 학생이 많습니다. <span class="swatch">노란 칸</span>은 반별 차이가 2명 이상인 항목에서 가장 많거나 적은 반입니다. 소규모 학교는 함께 묶으므로 노란색으로 표시하지 않습니다.</p>`;
+}
+const LEVELS=[['위반','반드시 고칠 곳','필수 기준에 어긋납니다. 학생 이름을 눌러 다른 반 학생과 바꾸세요.'],['확인','살펴볼 곳','그대로 두어도 되지만 한 번 확인하세요.'],['참고','참고','고칠 필요가 없는 안내입니다.']];
+function vCheck(){
+  if(!bad.length)return'<p class="gap">어긋난 기준이 없습니다. 명렬표를 인쇄하거나 편성을 확정하세요.</p>';
+  return LEVELS.map(([l,t,d])=>{const L=bad.filter(x=>x.level===l);return L.length?`<section class="issues ${l==='위반'?'must-fix':''}"><h3>${t} ${L.length}건</h3><p class="sub">${ST.done&&l==='위반'?'필수 기준에 어긋납니다. 바꾸려면 먼저 확정을 푸세요.':d}</p><ul>${L.map(x=>{const K=x.ids.map(i=>ST.S.find(s=>s.id===i)).filter(Boolean);return`<li><b>${h(x.rule)}</b><div><p>${h(x.text)}</p>${K.length?`<div class="who">${K.map(s=>`<button class="btn" data-move="${h(s.id)}">${s.cls}반 ${h(s.name)}</button>`).join('')}</div>`:''}</div>${K.length?`<button class="btn text" data-see="${bad.indexOf(x)}">명단에서 보기</button>`:''}</li>`;}).join('')}</ul></section>`:'';}).join('');
+}
+/* 반이 화면 폭에 다 들어가면 팻말을 위에 붙여 두고, 넘치면 가로로 밀어 본다 */
+function fit(){const e=$('.hall');if(e){e.classList.add('fit');e.classList.toggle('fit',e.scrollWidth<=e.clientWidth+1);}}
+addEventListener('resize',fit);
 
 /* --- 명단 불러오기 --- */
 async function openRoster(file){
@@ -215,16 +237,16 @@ const ACT={
   home:async()=>{
     if(dirty){const v=await new Promise(r=>dialog(`<h2>처음 화면으로 돌아갈까요?</h2><p class="gap">${ST.sample?'가상 명단과 편성 내용이':`불러온 명단 ${ST.S.length}명과 편성 내용이`} 이 화면에서 지워집니다. 이어서 하려면 먼저 저장하세요.</p><div class="foot"><button class="btn" value="">취소</button><button class="btn" value="drop">저장하지 않고 처음으로</button><button class="btn main" value="save">저장하고 처음으로</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue));}));
       if(!v||v==='save'&&!await ACT.save())return;}
-    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;find='';onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
+    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;find='';seen.clear();onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
   load:()=>$('#work').click()
 };
-function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';render();scrollTo(0,0);}else if(d.tab){tab=d.tab;render();}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
+function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';seen.clear();render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-see],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';seen.clear();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.edit)e.target.click();});
 document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing)refind(e.target);});
 document.addEventListener('compositionend',e=>{if(e.target.id==='find')refind(e.target);});
-function refind(t){find=t.value;const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
+function refind(t){find=t.value;seen.clear();const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,o=ST.o;if(t.id==='nos'){showNo=t.checked;render();return;}if(t.id==='om'){onlyMoved=t.checked;render();return;}if(t.id==='tags'){showTags=t.checked;render();return;}
   if(d.rule)o.rules[d.rule]=t.checked;else if(d.twin)o.twinChoice[d.twin]=t.value;else if(d.reduce)o.reduce[d.reduce]=Math.max(0,Math.min(10,parseInt(t.value)||0));
   else if(d.meta==='school')ST.school=t.value.trim()||ST.school;else if(d.meta==='year')ST.year=parseInt(t.value)||ST.year;

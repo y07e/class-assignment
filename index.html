@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w5RNfymybOKqnS3XLVjk5XwL4OmYpZigV55hOFahQvY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gtF6gAB2PcdG4Ow1BatCFErIpVapSTj/tkdkcksCUWM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>반 편성</title>
 <style>:root{--ink:#1d2b3f;--sub:#5a6879;--line:#cfd8e1;--wall:#e9eff3;--paper:#fff;--plate:#17579b;--plate-d:#0f3f74;--mark:#ffe16b;--red:#b8302a;--ok:#22714f;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;color:var(--ink);background:var(--wall);font-size:15px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;word-break:keep-all}h1,h2,h3,p{margin:0}
@@ -32,12 +32,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .plan aside{position:sticky;top:20px;background:var(--paper);border:1px solid #b9c6d3;border-radius:3px;padding:20px 22px 22px}.plan aside h3{font-size:18px}.basics{display:grid;grid-template-columns:minmax(0,1fr) 78px 66px;gap:9px;margin-top:12px}.basics input{width:100%}.total{margin-top:16px;font-size:16px}
 .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}.rooms>div{background:var(--paper);padding:8px 9px;display:grid;gap:1px}.rooms span{color:var(--sub);font-variant-numeric:tabular-nums}.rooms label{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);white-space:nowrap}.rooms input{width:44px;padding:2px 3px 2px 6px;color:var(--ink)}.plan .btn.big{width:100%;margin-top:18px}
 .fields{display:flex;gap:14px;flex-wrap:wrap}.field{display:grid;gap:4px;font-weight:600;font-size:14px}.field input,.field select{font-weight:400;font-size:15px}
-.board{display:grid;grid-template-columns:repeat(var(--c),minmax(146px,1fr));background:var(--paper);border:1px solid var(--line);overflow-x:auto;margin-top:16px;padding-top:14px}
-.room{border-right:1px solid var(--line);min-width:0}.room:last-child{border:0}.sign{padding:0 10px 12px;text-align:center}.sign .plate{display:block;font-size:25px;padding:7px 0;line-height:1.25}.sign .plate:before,.sign .plate:after{content:"";position:absolute;top:-14px;width:2px;height:14px;background:#9aa9b8;left:22%}.sign .plate:after{left:auto;right:22%}.sign small{font-size:14px;color:var(--sub);display:block;margin-top:6px}
-.kid{display:flex;flex-wrap:wrap;width:100%;align-items:center;gap:7px;border:0;border-top:1px solid #edf1f5;background:none;padding:4px 9px;text-align:left;min-height:31px}.kid:hover{background:#f1f7fd}.kid .no{color:var(--sub);font-size:13px;width:18px;text-align:right;font-variant-numeric:tabular-nums}.kid .nm{font-weight:600}.kid .nm{white-space:nowrap}.kid .an{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}.kid .tags{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;min-width:0}.kid .tag{white-space:nowrap}.kid.bad{outline:2.5px solid #b3121d;outline-offset:-2.5px}.kid.bad .nm{color:#b3121d;font-weight:800}.tag.vio{background:#b3121d;color:#fff;padding-inline:5px}.kid.hit{background:var(--mark)}.kid:disabled{color:inherit;cursor:default}
-.tag{font-size:11.5px;line-height:17px;min-width:17px;text-align:center;border-radius:3px;background:#dfe7ee;color:#33465a;padding:0 2px;font-weight:700}
-.state{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}.state b{font-size:17px}.good{color:var(--ok)}.badc{color:var(--red)}
-.issues{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line)}.issues li{display:grid;grid-template-columns:52px 150px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid #e4eaf0}.issues li:last-child{border:0}.lv{font-weight:800}
+.verdict{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 28px}.verdict>div:first-child{margin-right:auto}.verdict .btn.text{padding:0 0 0 4px;color:var(--plate)}.tools{margin-top:20px;gap:8px 14px}.tools label{gap:7px}.tools .btn{flex:none}
+.hint{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:center;margin-top:14px}.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--sub)}.key li{display:flex;align-items:center;gap:5px}
+.hall{margin-top:10px;background:var(--paper);border:1px solid #b9c6d3;overflow-x:auto}.hall.fit{overflow:visible}
+.signs,.board{display:grid;grid-template-columns:repeat(var(--c),minmax(136px,1fr));min-width:calc(var(--c)*136px)}.signs{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:2px solid var(--plate)}
+.sign{display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 6px;border-right:1px solid var(--line)}.sign:last-child{border-right:0}.sign .plate{font-size:20px;padding:4px 12px;line-height:1.3}.sign small{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.board{grid-template-rows:repeat(var(--r),auto)}.room{border-right:1px solid var(--line);min-width:0;grid-row:1/-1;display:grid;grid-template-rows:subgrid;align-content:start}.room:last-child{border-right:0}.room .kid:first-child{border-top:0}.room .kid:nth-child(5n+6){border-top-color:#a9b8c7}
+.kid{display:flex;flex-wrap:wrap;width:100%;align-items:center;gap:2px 5px;border:0;border-top:1px solid #e6ecf1;background:none;padding:4px 7px;text-align:left;min-height:31px}.kid:hover{background:#f1f7fd}.kid .no{color:var(--sub);font-size:13px;width:17px;text-align:right;font-variant-numeric:tabular-nums}.kid .nm{font-weight:600}.kid .nm{white-space:nowrap}.kid .an{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}.kid .tags{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;min-width:0}.kid .tag{white-space:nowrap}.kid.bad{outline:2.5px solid #b3121d;outline-offset:-2.5px}.kid.bad .nm{color:#b3121d;font-weight:800}.tag.vio{background:#b3121d;color:#fff;padding-inline:5px}.kid.hit{background:var(--mark)}.kid:disabled{color:inherit;cursor:default}
+.tag{font-size:11.5px;line-height:17px;min-width:17px;text-align:center;border-radius:3px;background:#dfe7ee;color:#33465a;padding:0 3px;font-weight:700}
+.good{color:var(--ok)}.badc{color:var(--red)}
+.stat table{min-width:860px}.stat thead th{top:0;background:var(--paper);border-bottom:2px solid var(--plate);padding-block:9px;z-index:2}.stat .plate{display:inline-block;font-size:16px;padding:2px 9px}.stat td.n,.stat th.n{text-align:center;width:8.4%}.stat tbody th{font-weight:600}.stat .part th{background:#eef3f7;font-weight:800;padding-top:11px}.stat td{border-left:1px solid #e4eaf0}.stat .sum{font-weight:800}.stat .zero:not(.warn){color:#76869a}
+.stat .s1{background:#eaf2fa}.stat .s2{background:#d3e4f4}.stat .s3{background:#b2cfea}.stat .s4{background:#8db8de}.swatch{background:#fff0c2;color:var(--ink);padding:2px 7px}
+.issues{max-width:1080px;margin-top:26px}.issues ul{list-style:none;margin:10px 0 0;padding:0;background:var(--paper);border:1px solid #b9c6d3}.issues li{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:14px 18px;border-bottom:1px solid var(--line)}.issues li:last-child{border:0}.issues .who{margin-top:9px;gap:6px}.issues .who .btn{padding:4px 11px}.issues .btn.text{padding:0}.must-fix h3,.must-fix li>b{color:var(--red)}
 .seg{display:inline-flex;border:1px solid #9fb0c1;border-radius:6px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:7px 15px;font-weight:600}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100vw - 28px));max-height:88vh;color:inherit;box-shadow:0 18px 60px rgb(20 40 70/.32)}dialog::backdrop{background:rgb(20 35 55/.5)}.dlg{padding:24px 26px}.dlg h2{font-size:21px}.dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}.checks{display:flex;gap:10px 20px;flex-wrap:wrap}.checks label{display:flex;gap:7px;align-items:center}
 .targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.targets button{border:1px solid #9fb0c1;background:#fff;border-radius:6px;padding:7px;font-weight:700}.targets button small{display:block;font-weight:400}.targets button[aria-pressed=true]{border-color:var(--plate);box-shadow:inset 0 0 0 2px var(--plate)}
@@ -46,11 +52,12 @@ dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100vw - 28px))
 dialog.wide{width:min(960px,calc(100vw - 28px))}.mv{display:grid;grid-template-columns:210px 1fr;gap:26px}.me{border-right:1px solid var(--line);padding-right:22px}.me .plate{display:block;text-align:center;font-size:30px;padding:9px 0;margin:8px 0 12px}.me .who b{font-size:21px;width:100%}.who{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center}.who .tag{padding:1px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid #9fb0c1;background:#fff;border-radius:6px;padding:5px 12px;font-weight:600}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .cands{list-style:none;margin:14px 0 0;padding:0;max-height:52vh;overflow:auto;border-block:1px solid var(--line)}.cands li{display:grid;grid-template-columns:58px 1fr auto;gap:3px 13px;align-items:center;padding:11px 8px 11px 2px;border-bottom:1px solid #e4eaf0}.cands li:last-child{border:0}.cands .plate{text-align:center;padding:5px 0;font-size:17px}.cands p{grid-column:2/-1;font-size:14px}.cands p span{display:block}.cands b{font-size:16.5px}
-.movedkey{background:#fcdcd7;box-shadow:inset 4px 0 0 #e0796c;padding:3px 9px 3px 12px;border-radius:3px;font-weight:600}.kid.moved{background:#fcdcd7;box-shadow:inset 4px 0 0 #e0796c}.kid.moved.hit{background:var(--mark)}.kid.mate{outline:3px solid var(--ink);outline-offset:-3px}.kid.moved .tag:last-child,.tag.mvt{background:#f3b3aa;color:#5e1a13;padding-inline:5px}.only .kid:not(.moved){opacity:.25}.movedline{background:#fcdcd7;padding:6px 10px;margin-top:10px;font-weight:600;font-size:14px}
+.movedkey{background:#fcdcd7;box-shadow:inset 4px 0 0 #e0796c;padding:3px 9px 3px 12px;border-radius:3px;font-weight:600}.kid.moved{background:#fcdcd7;box-shadow:inset 4px 0 0 #e0796c}.kid.moved.hit{background:var(--mark)}.kid.mate{outline:3px solid var(--ink);outline-offset:-3px}.tag.mvt{background:#f3b3aa;color:#5e1a13;padding-inline:5px}.only .kid:not(.moved){opacity:.25}.movedline{background:#fcdcd7;padding:6px 10px;margin-top:10px;font-weight:600;font-size:14px}
 #tip{position:fixed;z-index:4;background:var(--ink);color:#fff;padding:8px 12px;border-radius:5px;font-size:14px;max-width:340px;pointer-events:none;line-height:1.5}#tip .tm{color:#ffc4bb}
 @media(max-width:720px){.mv{grid-template-columns:1fr;gap:16px}.me{border-right:0;padding:0}.cands{max-height:none}}
 #print{display:none}
-@media(max-width:720px){.ladder li{padding-left:46px}.plan aside{padding:16px 14px}.twins{padding-inline:12px}.twins div{grid-template-columns:minmax(0,1fr) auto}.twins div .sub{grid-row:2}.twins select{grid-row:1/3;grid-column:2}header{padding-inline:16px}.top h1{flex:1 1 calc(100% - 60px);font-size:19px}main{padding:20px 16px 50px}.issues li{grid-template-columns:52px 1fr}.issues li span:last-child{grid-column:1/-1}h2{font-size:23px}}
+@media(max-width:720px){.ladder li{padding-left:46px}.plan aside{padding:16px 14px}.twins{padding-inline:12px}.twins div{grid-template-columns:minmax(0,1fr) auto}.twins div .sub{grid-row:2}.twins select{grid-row:1/3;grid-column:2}header{padding-inline:16px}.top h1{flex:1 1 calc(100% - 60px);font-size:19px}main{padding:20px 16px 50px}.issues li{grid-template-columns:minmax(0,1fr)}.issues li>.btn{justify-self:start}.tools input#find{flex:1 1 180px}h2{font-size:23px}}
+@media(min-width:721px) and (max-width:1340px){.hall{margin-inline:-14px}.kid{padding-inline:5px;column-gap:4px}.kid .no{width:16px;font-size:12.5px}.kid .an{font-size:12px}}
 @media(max-width:960px){.plan{grid-template-columns:minmax(0,1fr)}.plan aside{position:static}}
 @media(max-width:860px){.start{grid-template-columns:1fr;gap:34px;margin-top:0}.sheet{padding:16px 14px 12px;margin-right:9px}.sheet th,.sheet td{padding:0 6px;font-size:14px}.btn.big{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -176,7 +183,7 @@ function check(S,o){
   CATS.forEach(([k,label])=>{if(!(k==='multi'?o.rules.multi:o.rules.support))return;const g=gap(cnt(s=>s[k]));if(g>1)add('확인',label+' 배분',`반별 ${label} 학생 수 차이가 ${g}명입니다.`,'gap'+g);});
   for(const[name,g]of schoolGroups(S)){const a=cnt(s=>s.school===name);
     if(isSmall(g.length,o)){
-      if(g.length===1){add('참고','소규모 학교',`${name}은(는) 신입생이 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
+      if(g.length===1){add('참고','소규모 학교',`${name} 신입생은 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
       if(g.length<=3&&a.filter(Boolean).length>1)add('확인','소규모 학교',`${name} ${g.length}명이 한 반에 모이지 못했습니다.`,name+'split',g.map(i=>S[i].id));
       else g.forEach(i=>{if(a[S[i].cls-1]===1)add('확인','소규모 학교',`${nm(S[i])} 학생이 ${S[i].cls}반에 혼자입니다.`,name+S[i].id,[S[i].id]);});
       if(g.length>3&&Math.max(...a)>3)add('확인','소규모 학교',`${name} 학생이 한 반에 ${Math.max(...a)}명 모여 있습니다.`,name+'many'+Math.max(...a));
@@ -321,7 +328,7 @@ async function decryptWork(text,pw){let f;try{f=JSON.parse(text);}catch{}if(!f||
 /* ===== 화면 ===== */
 const $=s=>document.querySelector(s),h=s=>xe(s).replace(/'/g,'&#39;');
 const fresh=()=>({year:2027,school:'양산여자중학교',S:[],o:DEFAULT_OPTS(),done:false,sample:false,moved:0});
-let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null;
+let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',showTags=true,showNo=true,onlyMoved=false,bad=[],pend=null,seen=new Set();
 const assigned=()=>ST.S.length>0&&ST.S.every(s=>s.cls),inClass=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),classes=()=>Array.from({length:ST.o.classes},(_,i)=>i+1);
 const touch=()=>{dirty=true;};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800);};
@@ -340,7 +347,7 @@ function head(){
   const t=[['list','1. 명단'],['rule','2. 기준'],['result','3. 편성 결과']].map(([k,t])=>`<button data-step="${k}" ${step===k?'aria-current="page"':''} ${k!=='list'&&!ST.S.length||k==='result'&&!assigned()?'disabled':''}>${t}</button>`).join('');
   if(head.t!==t)$('nav').innerHTML=head.t=t;
 }
-function render(){bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();}
+function render(){bad=check(ST.S,ST.o);head();$('main').innerHTML={list:vList,rule:vRule,result:vResult}[step]();fit();}
 function vList(){
   if(!ST.S.length){
     const row=(v,c)=>`<tr${c?` class="${c}"`:''}>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`,E=['','','',''];
@@ -382,25 +389,47 @@ function vRule(){
   <div class="rooms" id="rooms">${vRooms()}</div><button class="btn main big" data-act="run" ${off}>${runText()}</button></aside></div>`;
 }
 function vResult(){
-  const v=bad.filter(x=>x.level==='위반').length,w=bad.filter(x=>x.level==='확인').length;
-  return`<div class="bar"><h2>${ST.done?'확정된 편성':'편성 결과'}${ST.sample?' (가상 명단)':''}</h2><span class="push"></span>
-  ${ST.done?'<button class="btn" data-act="open">확정 풀기</button><button class="btn" data-act="add">추가 배정 학생 넣기</button><button class="btn" data-act="lookup">학생 조회 준비</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button><button class="btn" data-act="confirm">편성 확정</button>`}
-  <button class="btn" data-act="print">명렬표 인쇄</button><button class="btn main" data-act="excel">엑셀로 저장</button></div>
-  <div class="state"><b class="${v?'badc':'good'}">${v?`반드시 고칠 곳 ${v}건`:'필수 기준을 모두 지켰습니다'}</b>${w?`<span>살펴볼 곳 ${w}건</span>`:''}<span class="sub">편성 번호 ${ST.o.seed}, 최초 배열에서 ${ST.moved}명 조정</span></div>
-  <div class="bar gap"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['stat','통계'],['check',`점검 ${bad.length}건`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름, 배정번호, 학교 찾기" aria-label="찾기"><label class="bar"><input type="checkbox" id="nos" ${showNo?'checked':''}>배정번호 표시</label><label class="bar"><input type="checkbox" id="tags" ${showTags?'checked':''}>학생 특성 표시</label>${movedKids().length?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>직접 옮긴 ${movedKids().length}명만 보기</label>`:''}`:''}</div>
+  const n=l=>bad.filter(x=>x.level===l).length,v=n('위반'),w=n('확인'),L=classes().map(c=>inClass(c).length),lo=Math.min(...L),hi=Math.max(...L),mk=movedKids().length;
+  return`<div class="verdict"><div><h2 class="${v?'badc':''}">${v?`반드시 고칠 곳이 ${v}건 있습니다`:ST.done?'편성을 확정했습니다':'필수 기준을 모두 지켰습니다'}</h2>
+  <p class="sub">${ST.done&&v?'이미 확정한 편성입니다. ':''}${ST.sample?'가상 명단 ':''}${ST.S.length}명을 ${ST.o.classes}개 반에 ${lo===hi?lo:lo+'~'+hi}명씩 나눴습니다.${v||w?` <button class="btn text" data-tab="check">${v?'고칠 곳 보기':`살펴볼 곳 ${w}건 보기`}</button>`:''}</p></div>
+  <div class="bar"><button class="btn" data-act="print">명렬표 인쇄</button><button class="btn" data-act="excel">엑셀로 저장</button>${ST.done?'<button class="btn main" data-act="lookup">학생 조회 준비</button>':'<button class="btn main" data-act="confirm">편성 확정</button>'}</div></div>
+  <div class="bar tools"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['stat','통계'],['check',`점검 ${bad.length}건`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름, 배정번호, 학교 찾기" aria-label="찾기">${find.trim()?`<span role="status">${ST.S.filter(hit).length}명 찾음</span>`:''}<label class="bar"><input type="checkbox" id="nos" ${showNo?'checked':''}>배정번호</label><label class="bar"><input type="checkbox" id="tags" ${showTags?'checked':''}>학생 특성</label>${mk?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>직접 옮긴 ${mk}명만 보기</label>`:''}`:''}<span class="push"></span>
+  ${ST.done?'<button class="btn" data-act="add">추가 배정 학생 넣기</button><button class="btn" data-act="open">확정 풀기</button>':`<button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-act="again">다른 배치 보기</button>`}</div>
   ${{board:vBoard,stat:vStat,check:vCheck}[tab]()}`;
 }
+const hit=s=>{const q=find.trim();return!!q&&(s.name.includes(q)||s.school.includes(q)||String(s.no).includes(q));};
 function vBoard(){
-  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids)),q=find.trim();
+  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids));
   const{sep}=buildPairs(ST.S,ST.o),dup=new Set(sep.filter(p=>p.kind==='동명이인').flatMap(p=>[p.a,p.b]).map(i=>ST.S[i].id)),tw=new Set(twinGroups(ST.S).filter(g=>ST.o.twinChoice[g.key]!=='no').flatMap(g=>g.members).map(i=>ST.S[i].id));
-  return`${showTags?'<p class="sub gap">다: 다문화, 한: 한국어, 특: 특수교육, 건: 건강·생활, 쌍: 쌍둥이, 동: 동명이인, 분: 분리</p>':''}${ST.done?'':'<p class="gap"><b>바꾸고 싶은 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다. 직접 옮긴 학생은 <span class="movedkey">이 색</span>으로 표시됩니다.</p>'}<div class="board ${onlyMoved&&movedKids().length?'only':''}" style="--c:${ST.o.classes}">${classes().map(c=>{const L=inClass(c);return`<section class="room" aria-label="${c}반"><div class="sign"><span class="plate">1 - ${c}</span><small>${L.length}명</small></div>${L.map(s=>`<button class="kid ${ids.has(s.id)?'bad':''} ${q&&(s.name.includes(q)||s.school.includes(q)||String(s.no).includes(q))?'hit':''} ${s.from?'moved':''}" data-move="${h(s.id)}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span>${showNo&&s.no?`<span class="an">${h(s.no)}</span>`:''}${showTags?`<span class="tags">${[[s.multi,'다'],[s.korean,'한'],[s.special,'특'],[s.care,'건'],[tw.has(s.id),'쌍'],[dup.has(s.id),'동'],[s.sep,'분'],[ids.has(s.id),'위반','vio'],[s.from,s.from+'반에서']].filter(x=>x[0]).map(x=>`<span class="tag ${x[2]||''}">${x[1]}</span>`).join('')}</span>`:''}</button>`).join('')}</section>`;}).join('')}</div>`;
+  const T=[['다','다문화',s=>s.multi],['한','한국어 지원',s=>s.korean],['특','특수교육',s=>s.special],['건','건강·생활',s=>s.care],['쌍','쌍둥이',s=>tw.has(s.id)],['동','동명이인',s=>dup.has(s.id)],['분','분리',s=>s.sep]];
+  const tags=s=>{const m=T.filter(x=>x[2](s)).map(x=>x[0]).join('');return(m?`<span class="tag">${m}</span>`:'')+(ids.has(s.id)?'<span class="tag vio">위반</span>':'')+(s.from?`<span class="tag mvt">${s.from}반에서</span>`:'');};
+  const kid=s=>`<button class="kid ${ids.has(s.id)?'bad':''} ${hit(s)||seen.has(s.id)?'hit':''} ${s.from?'moved':''}" data-move="${h(s.id)}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span>${showNo&&s.no?`<span class="an">${h(s.no)}</span>`:''}${showTags&&tags(s)?`<span class="tags">${tags(s)}</span>`:''}</button>`;
+  const C=classes(),rows=Math.max(...C.map(c=>inClass(c).length));
+  return`<div class="hint"><p>${ST.done?'이름을 누르면 학생 정보를 볼 수 있습니다.':'<b>바꾸고 싶은 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다.'}</p>${showTags?`<ul class="key" aria-label="학생 특성 표시">${T.filter(x=>ST.S.some(x[2])).map(x=>`<li><span class="tag">${x[0]}</span>${x[1]}</li>`).join('')}</ul>`:''}</div>
+  <div class="hall ${onlyMoved&&movedKids().length?'only':''}" style="--c:${C.length};--r:${rows}"><div class="signs">${C.map(c=>`<div class="sign"><span class="plate">1 - ${c}</span><small>${inClass(c).length}명</small></div>`).join('')}</div>
+  <div class="board">${C.map(c=>`<section class="room" aria-label="${c}반">${inClass(c).map(kid).join('')}</section>`).join('')}</div></div>
+  <p class="sub gap">편성 번호 ${ST.o.seed}. 가나다순으로 나눈 처음 배열에서 ${ST.moved}명을 조정했습니다.</p>`;
 }
 function statRows(){
   const C=classes(),row=(t,f,limit)=>({t,a:C.map(c=>ST.S.filter(s=>s.cls===c&&f(s)).length),limit});
   return[row('학급 인원',()=>true),...CATS.map(([k,t])=>row(t,s=>s[k],true)),...[...schoolGroups(ST.S)].map(([n,g])=>row(n,s=>s.school===n,!isSmall(g.length,ST.o)))];
 }
-function vStat(){return`<div class="scroll gap"><table><thead><tr><th>구분</th>${classes().map(c=>`<th class="n">${c}반</th>`).join('')}<th class="n">합계</th></tr></thead><tbody>${statRows().map(r=>{const w=r.limit&&Math.max(...r.a)-Math.min(...r.a)>1;return`<tr><th>${h(r.t)}</th>${r.a.map(n=>`<td class="n ${w&&(n===Math.max(...r.a)||n===Math.min(...r.a))?'warn':''}">${n||'<span class="sub">0</span>'}</td>`).join('')}<td class="n"><b>${r.a.reduce((a,b)=>a+b,0)}</b></td></tr>`;}).join('')}</tbody></table></div><p class="sub gap">노란 칸은 반별 차이가 2명 이상인 항목입니다. 소규모 학교는 2명 이상 묶으므로 표시하지 않습니다.</p>`;}
-function vCheck(){return bad.length?`<ul class="issues gap">${bad.map(x=>`<li><span class="lv ${x.level==='위반'?'badc':''}">${x.level}</span><b>${h(x.rule)}</b><span>${h(x.text)}</span></li>`).join('')}</ul>`:'<p class="gap">어긋난 기준이 없습니다.</p>';}
+function vStat(){
+  const R=statRows(),k=1+CATS.length,sum=r=>r.a.reduce((a,b)=>a+b,0),n=ST.o.classes+2;
+  const row=(r,shade)=>{const hi=Math.max(...r.a),lo=Math.min(...r.a),w=r.limit&&hi-lo>1;return`<tr><th scope="row">${h(r.t)}</th>${r.a.map(x=>`<td class="n ${w&&(x===hi||x===lo)?'warn':shade&&x?'s'+Math.min(x,4):''} ${x?'':'zero'}">${x}</td>`).join('')}<td class="n sum">${sum(r)}</td></tr>`;};
+  const group=(t,L,shade)=>`<tbody><tr class="part"><th colspan="${n}" scope="rowgroup">${t}</th></tr>${L.map(r=>row(r,shade)).join('')}</tbody>`;
+  return`<div class="hall stat"><table><thead><tr><th>구분</th>${classes().map(c=>`<th class="n"><span class="plate">1 - ${c}</span></th>`).join('')}<th class="n">합계</th></tr></thead>
+  ${group('학급 인원과 지원 대상',R.slice(0,k))}${group('출신 초등학교 (신입생이 많은 순)',R.slice(k).sort((a,b)=>sum(b)-sum(a)),true)}</table></div>
+  <p class="sub gap">파란색이 진할수록 같은 초등학교 학생이 많습니다. <span class="swatch">노란 칸</span>은 반별 차이가 2명 이상인 항목에서 가장 많거나 적은 반입니다. 소규모 학교는 함께 묶으므로 노란색으로 표시하지 않습니다.</p>`;
+}
+const LEVELS=[['위반','반드시 고칠 곳','필수 기준에 어긋납니다. 학생 이름을 눌러 다른 반 학생과 바꾸세요.'],['확인','살펴볼 곳','그대로 두어도 되지만 한 번 확인하세요.'],['참고','참고','고칠 필요가 없는 안내입니다.']];
+function vCheck(){
+  if(!bad.length)return'<p class="gap">어긋난 기준이 없습니다. 명렬표를 인쇄하거나 편성을 확정하세요.</p>';
+  return LEVELS.map(([l,t,d])=>{const L=bad.filter(x=>x.level===l);return L.length?`<section class="issues ${l==='위반'?'must-fix':''}"><h3>${t} ${L.length}건</h3><p class="sub">${ST.done&&l==='위반'?'필수 기준에 어긋납니다. 바꾸려면 먼저 확정을 푸세요.':d}</p><ul>${L.map(x=>{const K=x.ids.map(i=>ST.S.find(s=>s.id===i)).filter(Boolean);return`<li><b>${h(x.rule)}</b><div><p>${h(x.text)}</p>${K.length?`<div class="who">${K.map(s=>`<button class="btn" data-move="${h(s.id)}">${s.cls}반 ${h(s.name)}</button>`).join('')}</div>`:''}</div>${K.length?`<button class="btn text" data-see="${bad.indexOf(x)}">명단에서 보기</button>`:''}</li>`;}).join('')}</ul></section>`:'';}).join('');
+}
+/* 반이 화면 폭에 다 들어가면 팻말을 위에 붙여 두고, 넘치면 가로로 밀어 본다 */
+function fit(){const e=$('.hall');if(e){e.classList.add('fit');e.classList.toggle('fit',e.scrollWidth<=e.clientWidth+1);}}
+addEventListener('resize',fit);
 
 /* --- 명단 불러오기 --- */
 async function openRoster(file){
@@ -535,16 +564,16 @@ const ACT={
   home:async()=>{
     if(dirty){const v=await new Promise(r=>dialog(`<h2>처음 화면으로 돌아갈까요?</h2><p class="gap">${ST.sample?'가상 명단과 편성 내용이':`불러온 명단 ${ST.S.length}명과 편성 내용이`} 이 화면에서 지워집니다. 이어서 하려면 먼저 저장하세요.</p><div class="foot"><button class="btn" value="">취소</button><button class="btn" value="drop">저장하지 않고 처음으로</button><button class="btn main" value="save">저장하고 처음으로</button></div>`,d=>{d.returnValue='';closed(d,()=>r(d.returnValue));}));
       if(!v||v==='save'&&!await ACT.save())return;}
-    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;find='';onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
+    ST=Object.assign(fresh(),{school:ST.school,year:ST.year});undo=[];dirty=false;find='';seen.clear();onlyMoved=false;pend=null;step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);},
   load:()=>$('#work').click()
 };
-function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';render();scrollTo(0,0);}else if(d.tab){tab=d.tab;render();}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
+function doRun(){if(assigned())snap();toast('편성하고 있습니다');setTimeout(()=>{ST.moved=assign(ST.S,ST.o).moved;touch();step='result';tab='board';seen.clear();render();scrollTo(0,0);toast('편성을 마쳤습니다');},40);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-step],[data-tab],[data-see],[data-edit],[data-move]');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.act)ACT[d.act]();else if(d.step){step=d.step;find='';seen.clear();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}else if(d.edit)editDlg(ST.S.find(s=>s.id===d.edit));else{const s=ST.S.find(s=>s.id===d.move);ST.done?editDlg(s):moveDlg(s);}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.edit)e.target.click();});
 document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing)refind(e.target);});
 document.addEventListener('compositionend',e=>{if(e.target.id==='find')refind(e.target);});
-function refind(t){find=t.value;const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
+function refind(t){find=t.value;seen.clear();const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,o=ST.o;if(t.id==='nos'){showNo=t.checked;render();return;}if(t.id==='om'){onlyMoved=t.checked;render();return;}if(t.id==='tags'){showTags=t.checked;render();return;}
   if(d.rule)o.rules[d.rule]=t.checked;else if(d.twin)o.twinChoice[d.twin]=t.value;else if(d.reduce)o.reduce[d.reduce]=Math.max(0,Math.min(10,parseInt(t.value)||0));
   else if(d.meta==='school')ST.school=t.value.trim()||ST.school;else if(d.meta==='year')ST.year=parseInt(t.value)||ST.year;

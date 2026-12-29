@@ -113,7 +113,7 @@ function check(S,o){
   CATS.forEach(([k,label])=>{if(!(k==='multi'?o.rules.multi:o.rules.support))return;const g=gap(cnt(s=>s[k]));if(g>1)add('확인',label+' 배분',`반별 ${label} 학생 수 차이가 ${g}명입니다.`,'gap'+g);});
   for(const[name,g]of schoolGroups(S)){const a=cnt(s=>s.school===name);
     if(isSmall(g.length,o)){
-      if(g.length===1){add('참고','소규모 학교',`${name}은(는) 신입생이 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
+      if(g.length===1){add('참고','소규모 학교',`${name} 신입생은 1명뿐이라 같은 학교 출신 없이 배정됩니다.`,name+'one');continue;}
       if(g.length<=3&&a.filter(Boolean).length>1)add('확인','소규모 학교',`${name} ${g.length}명이 한 반에 모이지 못했습니다.`,name+'split',g.map(i=>S[i].id));
       else g.forEach(i=>{if(a[S[i].cls-1]===1)add('확인','소규모 학교',`${nm(S[i])} 학생이 ${S[i].cls}반에 혼자입니다.`,name+S[i].id,[S[i].id]);});
       if(g.length>3&&Math.max(...a)>3)add('확인','소규모 학교',`${name} 학생이 한 반에 ${Math.max(...a)}명 모여 있습니다.`,name+'many'+Math.max(...a));
