@@ -30,3 +30,15 @@
 !test/core.test.mjs
 !test/seeds-a.test.mjs
 !test/seeds-b.test.mjs
+!src/up-core.js
+!src/up-ui.js
+!src/up.css
+!src/up.html
+!grade2/
+!grade2/index.html
+!grade2/lookup/
+!grade2/lookup/index.html
+!grade2/lookup/config.json
+!grade2/guide/
+!grade2/guide/index.html
+!test/up.test.mjs
