@@ -11,7 +11,7 @@ const reset=()=>{find='';room=0;kind='';seen.clear();onlyMoved=false;};
 const clean=t=>String(t).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]+/,'');
 async function copy(text,b,done){try{await navigator.clipboard.writeText(text);b.textContent=done;}catch{toast('복사하지 못했습니다. 화면의 내용을 직접 선택해 복사하세요');}}
 
-let shown='';
+let shown='',hold=null; // hold: 전출 표시를 이어서 고치는 동안 줄 순서를 그대로 둔다
 function render(){
   const at=step+tab,b=$('main .hall'),pos=b&&shown===at?[b.scrollLeft,b.scrollTop]:null;bad=upCheck(ST);
   $('#title').textContent=`${ST.school} ${ST.year}학년도 2학년 반편성`;document.title=$('#title').textContent;$('#save').disabled=!ST.S.length;$('#home').hidden=!ST.S.length;
@@ -32,14 +32,14 @@ function vStart(){
 function vList(){
   const S=ST.S,lack=s=>!s.cls||!s.pcls||!s.pnum||!/^\d{6}$/.test(s.birth),sc=S.some(s=>s.score!=null);
   const K=[['out','전출 예정',s=>s.out],['apart','떨어뜨릴 학생',s=>apart(s).length],['glued','붙일 학생',s=>glued(s).length],['moved','옮긴 학생',s=>s.cls&&upMoved(s)],['lack','빠진 내용 있음',lack]].map(x=>[...x,S.filter(x[2]).length]).filter(x=>x[3]);
-  if(!K.some(x=>x[0]===kind))kind='';const k=K.find(x=>x[0]===kind),old=by==='old',home=s=>old?s.pcls:s.cls,L=S.filter(s=>(!room||home(s)===room)&&(!k||k[2](s))&&(!find.trim()||hit(s))).sort((a,b)=>(home(a)||99)-(home(b)||99)||(old?a.pnum-b.pnum:a.num-b.num)),nl=S.filter(lack).length;
+  if(!K.some(x=>x[0]===kind))kind='';const k=K.find(x=>x[0]===kind),old=by==='old',home=s=>old?s.pcls:s.cls,L=hold?hold.map(byId).filter(Boolean):S.filter(s=>(!room||home(s)===room)&&(!k||k[2](s))&&(!find.trim()||hit(s))).sort((a,b)=>(home(a)||99)-(home(b)||99)||(old?a.pnum-b.pnum:a.num-b.num)),nl=S.filter(lack).length;
   const side=(n,v,t)=>`<button data-room="${v}" aria-pressed="${room===v}"><span>${t}</span><b>${n}</b></button>`,cell=(v,w)=>`<td${w?' class="warn"':''}>${h(v||(w?'없음':''))}</td>`,next=s=>cell(s.cls?'2 - '+s.cls:'',!s.cls)+cell(s.num),was=s=>cell(s.pcls?'1 - '+s.pcls:'',!s.pcls)+cell(s.pnum,!s.pnum);
-  return`<div class="verdict"><div><h2>학생 ${S.length}명, 전출 예정 ${outs()}명</h2><p class="sub">${ST.sample?'가상 명단입니다. ':''}${ST.classes}개 반으로 1차 편성된 명단입니다. ${nl?`<button class="btn text badc" data-kind="lack">빠진 내용이 있는 학생 ${nl}명 보기</button>`:'새 반, 1학년 현재 반과 번호, 생년월일이 모두 있습니다.'}</p></div>
+  return`<div class="verdict"><div><h2>학생 ${S.length}명, 전출 예정 ${outs()}명</h2><p class="sub">${ST.sample?'가상 명단입니다. ':''}${ST.classes}개 반으로 1차 편성된 명단입니다. ${nl?`<button class="btn text badc" data-kind="lack">빠진 내용이 있는 학생 ${nl}명 보기</button>`:'2학년 진급반, 1학년 현재 반과 번호, 생년월일이 모두 있습니다.'}</p></div>
   <div class="bar"><button class="btn" data-act="pick">다른 파일 불러오기</button><button class="btn main" data-step="work">분리·조정하기</button></div></div>
-  <div class="roster"><aside><div class="seg by" role="group" aria-label="늘어놓는 순서">${[['new','새 반별'],['old','1학년 현재 반별']].map(([k,t])=>`<button data-by="${k}" aria-pressed="${by===k}">${t}</button>`).join('')}</div><div class="schools" role="group" aria-label="${old?'1학년 현재 반':'새 반'} 고르기">${side(S.length,0,'전체')}${(old?[...new Set(S.map(s=>s.pcls).filter(Boolean))].sort((a,b)=>a-b):rooms()).map(c=>side(S.filter(s=>home(s)===c).length,c,(old?'1 - ':'2 - ')+c)).join('')}</div></aside>
+  <div class="roster"><aside><div class="seg by" role="group" aria-label="늘어놓는 순서">${[['new','2학년 진급반'],['old','1학년 현재 반별']].map(([k,t])=>`<button data-by="${k}" aria-pressed="${by===k}">${t}</button>`).join('')}</div><div class="schools" role="group" aria-label="${old?'1학년 현재 반':'2학년 진급반'} 고르기">${side(S.length,0,'전체')}${(old?[...new Set(S.map(s=>s.pcls).filter(Boolean))].sort((a,b)=>a-b):rooms()).map(c=>side(S.filter(s=>home(s)===c).length,c,(old?'1 - ':'2 - ')+c)).join('')}</div></aside>
   <section><div class="bar tools"><input id="find" value="${h(find)}" placeholder="이름 또는 1학년 현재 반-번호" aria-label="찾기"><div class="chips" role="group" aria-label="항목별로 보기">${K.map(([a,n,,c])=>`<button data-kind="${a}" aria-pressed="${kind===a}">${n} ${c}</button>`).join('')}</div></div>
   <div class="hint"><p><b>전출 예정 표시가 맞는지 확인하세요.</b> ${ST.done?'편성을 확정해 고칠 수 없습니다.':'떨어뜨리거나 붙일 학생은 이름을 눌러 정합니다.'}${room||k||find.trim()?` <b role="status">${L.length}명</b>을 보고 있습니다. <button class="btn text" data-act="all">전체 보기</button>`:''}</p></div>
-  <div class="hall kids"><table><thead><tr>${(old?['1학년 현재 반','1학년 현재 번호','성명','생년월일','새 반','새 번호']:['새 반','새 번호','성명','생년월일','1학년 현재 반','1학년 현재 번호']).map(x=>`<th scope="col">${x}</th>`).join('')}<th scope="col" class="mid">전출 예정</th><th scope="col">떨어뜨릴 학생</th><th scope="col">붙일 학생</th>${sc?'<th scope="col" class="n">성적</th>':''}<th scope="col">비고</th></tr></thead>
+  <div class="hall kids"><table><thead><tr>${(old?['1학년 현재 반','1학년 현재 번호','성명','생년월일','2학년 진급반','2학년 번호']:['2학년 진급반','2학년 번호','성명','생년월일','1학년 현재 반','1학년 현재 번호']).map(x=>`<th scope="col">${x}</th>`).join('')}<th scope="col" class="mid">전출 예정</th><th scope="col">떨어뜨릴 학생</th><th scope="col">붙일 학생</th>${sc?'<th scope="col" class="n">성적</th>':''}<th scope="col">비고</th></tr></thead>
   <tbody>${L.map(s=>`<tr class="pick" tabindex="0" data-edit="${s.id}">${old?was(s):next(s)}<td class="name">${h(s.name)}</td>${cell(s.birth,!/^\d{6}$/.test(s.birth))}${old?next(s):was(s)}<td class="mid"><label><input type="checkbox" data-out="${s.id}" ${s.out?'checked':''} ${ST.done?'disabled':''} aria-label="${h(s.name)} 전출 예정"></label></td><td class="wrap">${h(apart(s).map(x=>x.name).join(', '))}</td><td class="wrap">${h(glued(s).map(x=>x.name).join(', '))}</td>${sc?`<td class="n">${s.score??''}</td>`:''}<td class="wrap">${h(s.memo)}</td></tr>`).join('')||'<tr><td colspan="11">찾는 학생이 없습니다. 찾는 말이나 고른 항목을 바꿔 보세요.</td></tr>'}</tbody></table></div></section></div>`;
 }
 function vWork(){
@@ -80,7 +80,7 @@ function vPost(){
   return`<div class="post"><h2>${ST.done?'편성을 확정했습니다':'편성을 확정하고 게시를 준비하세요'}</h2><p class="sub lead">위에서부터 차례로 하면 됩니다.</p><ol class="ladder">
   ${li('편성 확정',`<p class="sub">${ST.done?'반과 번호가 고정되었습니다. 여기서 작업을 저장해 두세요.':'확정하면 번호가 고정됩니다. 번호는 반마다 가나다순이고, 전출 예정 학생은 마지막 번호입니다.'}</p>${v?`<p class="badc"><b>아직 고칠 곳이 ${v}건 있습니다.</b> <button class="btn text" data-act="fix">고칠 곳 보기</button></p>`:''}<div class="bar">${ST.done?'<button class="btn main" data-act="save">작업 저장</button><button class="btn" data-act="open">확정 풀기</button>':'<button class="btn main" data-act="confirm">편성 확정</button>'}</div>`)}
   ${li('명렬표와 결과 파일',`<p class="sub">엑셀에는 전체 명단, 반별 명렬표, 옮긴 학생, 통계가 들어 있습니다. 교사용이니 홈페이지에 올리지 마세요.</p><div class="bar"><button class="btn" data-act="print" ${off}>명렬표 인쇄</button><button class="btn" data-act="excel" ${off}>엑셀로 저장</button></div>`,1)}
-  ${li('조회용 표를 구글 시트에 넣기',`<p class="sub">학번, 이름, 생년월일, 새 반과 번호만 담은 표입니다. <b>2학년용으로 새로 만든 구글 시트</b>의 ‘명단’ A1 칸에 붙여 넣습니다. 학교의 개인정보 처리 승인을 먼저 받으세요.</p><label class="chk"><input type="checkbox" id="ot" ${ST.outToo?'checked':''} ${off}><span><b>전출 예정 학생도 조회되게 하기</b><span class="sub">전출 예정이라는 표시는 나오지 않습니다.</span></span></label><div class="bar"><button class="btn" data-act="table" ${off}>조회용 표 복사</button></div>`,1)}
+  ${li('조회용 표를 구글 시트에 넣기',`<p class="sub">학번, 이름, 생년월일, 2학년 진급반과 번호만 담은 표입니다. <b>2학년용으로 새로 만든 구글 시트</b>의 ‘명단’ A1 칸에 붙여 넣습니다. 학교의 개인정보 처리 승인을 먼저 받으세요.</p><label class="chk"><input type="checkbox" id="ot" ${ST.outToo?'checked':''} ${off}><span><b>전출 예정 학생도 조회되게 하기</b><span class="sub">전출 예정이라는 표시는 나오지 않습니다.</span></span></label><div class="bar"><button class="btn" data-act="table" ${off}>조회용 표 복사</button></div>`,1)}
   ${li('홈페이지에 올릴 글',`<p class="sub">○ 자리에 조회 기간을 채워 올리세요. 학생 이름은 들어 있지 않습니다.</p><pre>${h(notice())}</pre><div class="bar"><button class="btn" data-act="notice">안내 글 복사</button></div>`,1)}</ol></div>`;
 }
 
@@ -105,17 +105,17 @@ function importDlg(){
     d.scrollTop=top;closed(d,()=>{pend=null;});if($('#sh'))$('#sh').onchange=e=>{pend.k=+e.target.value;pickSheet();importDlg();};
     if($('#gs'))$('#gs').onchange=e=>{pend.useGuess=e.target.checked;};
     d.querySelectorAll('[data-map]').forEach(s=>s.onchange=()=>{det.map[s.dataset.map]=+s.value;importDlg();});
-    $('#imp').onclick=()=>{if(pend.useGuess)g.forEach(s=>s.out=true);ST=Object.assign(fresh(),{S:r.S,classes:r.classes,pairs:r.pairs});upNumber(ST.S);undo=[];reset();step='list';tab='board';touch();shut();render();toast(`${r.S.length}명을 가져왔습니다`);};});
+    $('#imp').onclick=()=>{if(pend.useGuess)g.forEach(s=>setOut(s,true));ST=Object.assign(fresh(),{S:r.S,classes:r.classes,pairs:r.pairs});upNumber(ST.S);undo=[];reset();step='list';tab='board';touch();shut();render();toast(`${r.S.length}명을 가져왔습니다`);};});
 }
 
 /* --- 학생 찾아 고르기 --- */
 function finder(box,skip,on){
   box.innerHTML='<input placeholder="이름 또는 1학년 현재 반-번호" aria-label="학생 찾기" autocomplete="off"><div class="found" aria-live="polite"></div>';const q=box.querySelector('input'),f=box.querySelector('.found'),get=()=>q.value.trim()?ST.S.filter(s=>!skip().includes(s)&&match(s,q.value)):[];
-  const show=()=>{const L=get();f.innerHTML=q.value.trim()?L.slice(0,6).map(s=>`<button type="button" data-add="${s.id}"><b>${h(s.name)}</b> ${nowLong(s)} <span class="sub">새 ${s.cls||'?'}반${s.out?', 전출 예정':''}</span></button>`).join('')+(L.length?L.length>6?`<p class="sub">외 ${L.length-6}명. 이름을 더 입력하세요.</p>`:'':'<p class="sub">찾는 학생이 없습니다.</p>'):'';};
+  const show=()=>{const L=get();f.innerHTML=q.value.trim()?L.slice(0,6).map(s=>`<button type="button" data-add="${s.id}"><b>${h(s.name)}</b> ${nowLong(s)} <span class="sub">진급 ${s.cls||'?'}반${s.out?', 전출 예정':''}</span></button>`).join('')+(L.length?L.length>6?`<p class="sub">외 ${L.length-6}명. 이름을 더 입력하세요.</p>`:'':'<p class="sub">찾는 학생이 없습니다.</p>'):'';};
   const add=s=>{q.value='';show();on(s);q.focus();};q.oninput=show;q.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();if(e.isComposing)return;const L=get();if(L.length===1)add(L[0]);};
   f.onclick=e=>{const b=e.target.closest('[data-add]');if(b)add(byId(b.dataset.add));};return q;
 }
-const got=s=>`<button type="button" class="got" data-drop="${s.id}" aria-label="${h(s.name)} 빼기"><b>${h(s.name)}</b> ${now(s)}${s.cls?`, 새 ${s.cls}반`:''} <span aria-hidden="true">×</span></button>`;
+const got=s=>`<button type="button" class="got" data-drop="${s.id}" aria-label="${h(s.name)} 빼기"><b>${h(s.name)}</b> ${now(s)}${s.cls?`, 진급 ${s.cls}반`:''} <span aria-hidden="true">×</span></button>`;
 /* 여러 명을 한꺼번에 골라 서로 다른 반으로 */
 function pairDlg(){
   let L=[];
@@ -146,7 +146,7 @@ function editDlg(s){
   ${linkBoxes()}
   <div class="opt"><div><b>비고</b></div><div><input data-f="memo" value="${h(s.memo)}" aria-label="비고" autocomplete="off"></div></div></div><p class="err" role="alert"></p>
   <div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">저장</button></div>`,d=>{
-    d.classList.add('edit');$('#no').onclick=shut;const Q=linkers(d,s,now2);
+    d.classList.add('edit');$('#no').onclick=shut;const Q=linkers(d,s,now2),mm=d.querySelector('[data-f=memo]');$('#fo').onchange=e=>{mm.value=outMemo(mm.value,e.target.checked);};
     d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=k=>d.querySelector(`[data-f="${k}"]`).value.normalize('NFC').trim(),b=cleanBirth(g('birth')),name=g('name').replace(/\s+/g,''),pcls=intOf(g('pcls')),pnum=intOf(g('pnum')),twice=pcls&&pnum&&ST.S.find(x=>x!==s&&x.pcls===pcls&&x.pnum===pnum);
       const m=!name?'성명을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 130305':twice?`현재 ${pcls}반 ${pnum}번은 ${twice.name} 학생입니다.`:Q.some(q=>q.value.trim())?'찾는 칸에 적은 이름을 목록에서 눌러 고르거나 지우세요.':tryLinks(s,now2);if(m){d.querySelector('.err').textContent=m;return;}
       undo=[];Object.assign(s,{name,birth:b.v,pcls,pnum,memo:g('memo'),out:$('#fo').checked});upNumber(ST.S);touch();shut();render();toast(`${s.name} 학생 정보를 저장했습니다`);
@@ -196,7 +196,7 @@ const ACT={
   notice:b=>copy(notice(),b,'복사됨'),save,load:async()=>{if(await leave('저장한 작업을 불러올까요?'))$('#work').click();},
   home:async()=>{if(!await leave('처음 화면으로 돌아갈까요?'))return;ST=fresh();undo=[];dirty=false;reset();by='new';step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);}
 };
-document.addEventListener('click',e=>{if(e.target.closest('td label'))return;const b=e.target.closest('main [data-act],header [data-act],[data-step],[data-tab],[data-see],[data-room],[data-by],[data-kind],[data-edit],[data-move],[data-twin]');if(!b||b.disabled)return;const d=b.dataset;
+document.addEventListener('click',e=>{if(e.target.closest('td label'))return;const b=e.target.closest('main [data-act],header [data-act],[data-step],[data-tab],[data-see],[data-room],[data-by],[data-kind],[data-edit],[data-move],[data-twin]');if(!b||b.disabled)return;const d=b.dataset;hold=null;
   if(d.act)ACT[d.act](b);else if(d.step){step=d.step;reset();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}
   else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}
   else if(d.by){if(by!==d.by){by=d.by;room=0;shown='';render();}$(`[data-by=${by}]`).focus();}else if(d.room){room=+d.room;render();}else if(d.kind){kind=kind===d.kind?'':d.kind;render();}
@@ -205,9 +205,9 @@ document.addEventListener('click',e=>{if(e.target.closest('td label'))return;con
   else if(ST.done)toast('확정한 편성입니다. 옮기려면 3단계에서 확정을 푸세요');else moveDlg(byId(d.move));});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.edit)e.target.click();});
 document.addEventListener('input',e=>{if(e.target.id==='find'&&!e.isComposing)refind(e.target);});document.addEventListener('compositionend',e=>{if(e.target.id==='find')refind(e.target);});
-function refind(t){find=t.value;seen.clear();const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
+function refind(t){hold=null;find=t.value;seen.clear();const p=t.selectionStart;render();const f=$('#find');f.focus();f.setSelectionRange(p,p);}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='om'){onlyMoved=t.checked;render();}else if(t.id==='ot'){ST.outToo=t.checked;touch();render();}
-  else if(t.dataset.out){const s=byId(t.dataset.out);s.out=t.checked;undo=[];upNumber(ST.S);touch();render();document.querySelector(`[data-out="${s.id}"]`)?.focus();toast(`${s.name} 학생을 ${s.out?`전출 예정으로 표시했습니다. 새 번호 ${s.num}번`:`계속 다니는 학생으로 바꿨습니다. 새 번호 ${s.num}번`}`);}});
+  else if(t.dataset.out){const s=byId(t.dataset.out);hold=[...document.querySelectorAll('.kids tr[data-edit]')].map(x=>x.dataset.edit);setOut(s,t.checked);undo=[];upNumber(ST.S);touch();render();document.querySelector(`[data-out="${s.id}"]`)?.focus({preventScroll:true});toast(`${s.name} 학생을 ${s.out?`전출 예정으로 표시했습니다. 2학년 번호 ${s.num}번`:`계속 다니는 학생으로 바꿨습니다. 2학년 번호 ${s.num}번`}`);}});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f);};
 // 신입생용 작업 파일과 섞이지 않게 표시를 다르게 둔다
 async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);if(w.kind!=='up')throw Error('신입생 반 편성에서 저장한 파일입니다. 신입생용 프로그램에서 여세요.');w.S=w.S.map(upKid);ST=Object.assign(fresh(),w);undo=[];dirty=false;reset();step='work';tab='board';render();toast('작업을 불러왔습니다');}catch(x){fail('작업을 불러오지 못했습니다',x.message);}}

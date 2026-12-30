@@ -1,7 +1,7 @@
 // 2학년 진급 반편성 시험 (모두 가상 학생)
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
 const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash}')();
+const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash,outMemo}')();
 const load=(rows,name='Sheet1')=>{const{L,byRoom}=M.upSheets([{name,rows}]);return M.upRows(byRoom||[L[0]],L[0].det);};
 const str=R=>R.map(r=>r.map(String)),bad=w=>M.upCheck(w).filter(x=>x.level==='위반'),rosters=w=>w.S.map(s=>[s.name,s.cls,s.num,s.out].join()).sort();
 test('표 형식 그대로 읽는다',()=>{const w=M.upSample(),r=load(str(M.upSampleRows(w)));assert.equal(r.S.length,236);assert.equal(r.classes,8);assert.equal(r.S.filter(s=>s.out).length,32);assert.deepEqual(r.notes,[]);
@@ -38,3 +38,4 @@ test('붙일 학생이 다른 반이면 알리고, 옮기면 풀린다',()=>{con
 test('붙이기로 한 동명이인은 문제로 세지 않는다',()=>{const w=M.upSample(),L=w.S.filter(s=>s.name==='김서연');w.tog=[[L[0].id,L[1].id]];assert.ok(!M.upCheck(w).some(x=>x.rule==='동명이인'&&x.level==='위반'));});
 test('이어 보면 어긋나는 약속을 찾는다',()=>{assert.equal(M.pairClash([['a','c']],[['a','b']]),null);assert.deepEqual(M.pairClash([['a','c']],[['a','b'],['c','b']]),['a','c']);});
 test('누른 학생 본인의 문제가 풀리는 반을 먼저 추천한다',()=>{const w=M.upSample(),a=w.S.find(s=>s.cls===1&&!s.out),b=w.S.find(s=>s.cls===4&&!s.out);w.tog=[[a.id,b.id]];const c=M.upCandidates(w,a).find(x=>x.t);assert.equal(c.c,4);assert.equal(c.v,0);});
+test('전출 예정을 켜고 끄면 비고의 전출 문구만 바뀐다',()=>{for(const[m,on,off]of[['','삼산중 전출 예정',''],['쌍둥이','쌍둥이, 삼산중 전출 예정','쌍둥이'],['삼산중 전출','삼산중 전출',''],['건강 유의, 양산삼산중학교 전출 예정','건강 유의, 양산삼산중학교 전출 예정','건강 유의'],['전출 취소','삼산중 전출 예정',''],['쌍둥이 삼산중으로 전출','쌍둥이 삼산중으로 전출','쌍둥이'],['3월 전입','3월 전입, 삼산중 전출 예정','3월 전입']]){assert.equal(M.outMemo(m,true),on);assert.equal(M.outMemo(m,false),off);assert.equal(M.outMemo(M.outMemo(m,true),false),off);}});

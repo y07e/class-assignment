@@ -1,5 +1,12 @@
 /* ===== 2학년 진급 반편성: 1차 편성을 이어받아 분리·조정하고 번호를 매기는 계산 ===== */
 const upKid=o=>Object.assign({id:'u'+Math.random().toString(36).slice(2,10),name:'',birth:'',pcls:0,pnum:0,cls:0,num:0,cls1:0,num1:0,out:false,score:null,memo:'',mate:'',why:''},o);
+/* 전출 예정을 켜면 비고에 문구를 넣고, 끄면 전출 문구만 지운다. 비고의 다른 내용은 남긴다 */
+const OUT_MEMO='삼산중 전출 예정';
+function outMemo(memo,on){
+  if(on)return/전출|삼산/.test(memo)&&!/취소|안\s*함/.test(memo)?memo:[outMemo(memo,false),OUT_MEMO].filter(Boolean).join(', ');
+  return memo.split(/\s*[,;\/]\s*/).map(t=>/전출|삼산/.test(t)?t.replace(/\S*삼산중?(학교)?(으로|로)?/g,'').replace(/전출\s*(예정자|예정|취소|안\s*함)?/g,'').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim():t.trim()).filter(Boolean).join(', ');
+}
+const setOut=(s,on)=>{s.out=on;s.memo=outMemo(s.memo,on);};
 const upMoved=s=>s.cls1!==s.cls;
 const pairKey=(a,b)=>[a,b].sort().join('|');
 // 계속 다닐 학생을 먼저, 전출 예정 학생을 그 뒤에 두고 각각 가나다순
@@ -56,7 +63,7 @@ function guessOut(S){
 }
 
 /* ===== 1차 편성 파일 읽기 ===== */
-const UPF=[['cls','새 반 (1차 편성)',['반','2학년반','새반','배정반','진급반','편성반','학반']],['num','새 번호',['번호','2학년번호','새번호','배정번호','진급번호']],['name','성명',['성명','이름','학생명','학생이름']],['birth','생년월일',['생년월일','주민등록번호','주민번호','생일']],['pcls','1학년 현재 반',['현재반','1학년반','이전반','현반','전반','기존반','이전학반','원반']],['pnum','1학년 현재 번호',['현재번호','1학년번호','이전번호','현번호','기존번호']],['hak','1학년 현재 학번',['학번','현재학번','이전학번']],['score','성적',['성적','총점','평균','점수','석차']],['out','전출',['전출','전출예정']],['sep','분리',['분리','떨어뜨릴학생']],['memo','비고',['비고','메모','특이사항']]];
+const UPF=[['cls','2학년 진급반 (1차 편성)',['반','2학년진급반','2학년반','새반','배정반','진급반','편성반','학반']],['num','2학년 번호',['번호','2학년번호','새번호','배정번호','진급번호']],['name','성명',['성명','이름','학생명','학생이름']],['birth','생년월일',['생년월일','주민등록번호','주민번호','생일']],['pcls','1학년 현재 반',['현재반','1학년반','이전반','현반','전반','기존반','이전학반','원반']],['pnum','1학년 현재 번호',['현재번호','1학년번호','이전번호','현번호','기존번호']],['hak','1학년 현재 학번',['학번','현재학번','이전학번']],['score','성적',['성적','총점','평균','점수','석차']],['out','전출',['전출','전출예정']],['sep','분리',['분리','떨어뜨릴학생']],['memo','비고',['비고','메모','특이사항']]];
 function upHeader(rows){
   const isName=c=>/^(이름|성명|학생명|학생이름)$/.test(hkey(c));let y=rows.slice(0,15).findIndex(r=>r.some(isName));const found=y>=0;if(!found)y=0;
   const H=(rows[y]||[]).map(hkey),used=new Set(),map={};
@@ -81,13 +88,13 @@ function upRows(list,det){ // det: 첫 시트에서 정한 열 연결
       let pcls=intOf(at('pcls')),pnum=intOf(at('pnum'));const hk=at('hak').replace(/\D/g,'');if(!pcls&&/^\d{4,5}$/.test(hk)){pcls=+hk.slice(1,-2);pnum=+hk.slice(-2);}
       if(!pcls||!pnum)notes.push(`${line} ${name}: 현재 반이나 번호가 없습니다.`);
       const cls=intOf(at('cls'))||(list.length>1?sh.room:0),num=intOf(at('num')),memo=at('memo'),sc=at('score').replace(/,/g,'');if(!cls)notes.push(`${line} ${name}: 1차 편성 반이 없습니다.`);
-      const s=upKid({name,birth:b.v,pcls,pnum,cls,cls1:cls,num1:num,memo,score:sc!==''&&isFinite(sc)?+sc:null,out:flag(at('out'))||/전출|삼산/.test(memo)&&!/취소|안\s*함/.test(memo)});S.push(s);
+      const s=upKid({name,birth:b.v,pcls,pnum,cls,cls1:cls,num1:num,memo,score:sc!==''&&isFinite(sc)?+sc:null,out:flag(at('out'))||/전출|삼산/.test(memo)&&!/취소|안\s*함/.test(memo)});if(s.out)setOut(s,true);S.push(s);
       if(flag(at('sep')))splitCodes(at('sep')).forEach(c=>{code.has(c)||code.set(c,[]);code.get(c).push(s.id);});});});
   for(const g of code.values())g.forEach((a,i)=>g.slice(i+1).forEach(b=>pairs.push([a,b])));
   const seen=new Map();S.forEach(s=>{if(!s.pcls||!s.pnum)return;const k=s.pcls+'-'+s.pnum;if(seen.has(k))notes.push(`${seen.get(k)}, ${s.name}: 현재 반과 번호가 똑같이 ${s.pcls}반 ${s.pnum}번입니다.`);seen.set(k,s.name);});
   if(cut)notes.unshift(`주민번호 뒷자리가 있는 ${cut}명은 앞 6자리만 남기고 바로 버렸습니다. 원본 파일에서도 뒷자리를 지워 주세요.`);
   if(list[0].det.names>1)notes.unshift('한 시트에 이름 열이 여러 개입니다. 반이 옆으로 나란히 있으면 첫 반만 읽히니, 한 줄에 한 학생씩 아래로 이어 붙여 주세요.');
-  const classes=Math.max(2,...S.map(s=>s.cls));if(classes>20)notes.unshift('새 반 번호가 20보다 큽니다. 열을 바르게 골랐는지 확인하세요.');
+  const classes=Math.max(2,...S.map(s=>s.cls));if(classes>20)notes.unshift('2학년 진급반 번호가 20보다 큽니다. 열을 바르게 골랐는지 확인하세요.');
   return{S,notes,pairs,classes};
 }
 /* 조회에 쓰는 현재 학번: 1학년 3반 5번 → 10305 */
@@ -104,7 +111,7 @@ function upSample(){
   Object.assign(at(5,6),{name:'박하윤',birth:'130512'});Object.assign(at(5,7),{name:'박하은',birth:'130512'});
   S.filter(s=>s.cls===7&&s.out)[0].name='최유나';at(7,3).name='최유나';
   for(let p=1;p<=9;p++)S.filter(s=>s.pcls===p).sort((a,b)=>ko(a.name,b.name)).forEach((s,i)=>s.pnum=i+1);
-  upNumber(S);S.forEach(s=>{s.cls1=s.cls;s.num1=s.num;s.memo=s.out?'삼산중 전출':'';});S.sort((a,b)=>a.cls-b.cls||a.num-b.num);
+  upNumber(S);S.forEach(s=>{s.cls1=s.cls;s.num1=s.num;s.memo=s.out?OUT_MEMO:'';});S.sort((a,b)=>a.cls-b.cls||a.num-b.num);
   return{S,classes:8,pairs:[[at(2,5).id,at(2,11).id]],notTwin:[]};
 }
 const upSampleRows=w=>[UPHEAD,...w.S.map(s=>[s.cls1,s.num1,s.name,'여',s.birth,s.pcls,s.pnum,s.memo])];
