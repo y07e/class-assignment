@@ -10,3 +10,5 @@
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);max-height:236px;overflow:auto}.picks button{border:0;background:#fff;text-align:left;padding:6px 8px;display:flex;gap:7px;align-items:baseline}.nums span{color:var(--sub);font-size:13px;min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
 .picks button:hover:not(:disabled){background:#e3eefa}.picks button[aria-pressed=true]{background:var(--ink);color:#fff}.picks button[aria-pressed=true] span{color:#fff}.picks button:disabled{color:#8a96a3;background:#f0f3f6;cursor:not-allowed}.picks button:focus-visible{outline-offset:-3px}
 .names:not(:empty){margin-top:5px;border:1px solid var(--line)}.names button{width:100%;border-bottom:1px solid #e4eaf0}.names p{padding:6px 8px}
+
+.ways{display:grid;gap:10px;margin:12px 0 16px}

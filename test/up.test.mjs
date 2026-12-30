@@ -1,7 +1,7 @@
 // 2학년 진급 반편성 시험 (모두 가상 학생)
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
 const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash,outMemo}')();
+const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash,outMemo,upMark,upShift}')();
 const load=(rows,name='Sheet1')=>{const{L,byRoom}=M.upSheets([{name,rows}]);return M.upRows(byRoom||[L[0]],L[0].det);};
 const str=R=>R.map(r=>r.map(String)),bad=w=>M.upCheck(w).filter(x=>x.level==='위반'),rosters=w=>w.S.map(s=>[s.name,s.cls,s.num,s.out].join()).sort();
 test('표 형식 그대로 읽는다',()=>{const w=M.upSample(),r=load(str(M.upSampleRows(w)));assert.equal(r.S.length,236);assert.equal(r.classes,8);assert.equal(r.S.filter(s=>s.out).length,32);assert.deepEqual(r.notes,[]);
@@ -39,3 +39,16 @@ test('붙이기로 한 동명이인은 문제로 세지 않는다',()=>{const w=
 test('이어 보면 어긋나는 약속을 찾는다',()=>{assert.equal(M.pairClash([['a','c']],[['a','b']]),null);assert.deepEqual(M.pairClash([['a','c']],[['a','b'],['c','b']]),['a','c']);});
 test('누른 학생 본인의 문제가 풀리는 반을 먼저 추천한다',()=>{const w=M.upSample(),a=w.S.find(s=>s.cls===1&&!s.out),b=w.S.find(s=>s.cls===4&&!s.out);w.tog=[[a.id,b.id]];const c=M.upCandidates(w,a).find(x=>x.t);assert.equal(c.c,4);assert.equal(c.v,0);});
 test('전출 예정을 켜고 끄면 비고의 전출 문구만 바뀐다',()=>{for(const[m,on,off]of[['','삼산중 전출 예정',''],['쌍둥이','쌍둥이, 삼산중 전출 예정','쌍둥이'],['삼산중 전출','삼산중 전출',''],['건강 유의, 양산삼산중학교 전출 예정','건강 유의, 양산삼산중학교 전출 예정','건강 유의'],['전출 취소','삼산중 전출 예정',''],['쌍둥이 삼산중으로 전출','쌍둥이 삼산중으로 전출','쌍둥이'],['3월 전입','3월 전입, 삼산중 전출 예정','3월 전입']]){assert.equal(M.outMemo(m,true),on);assert.equal(M.outMemo(m,false),off);assert.equal(M.outMemo(M.outMemo(m,true),false),off);}});
+const NEIS=()=>[['','2026.12.30.'],[],['','반편성내역[이전반기준]'],['','2026학년도  1학년'],['','학년','반','번호','성명','성별','진급학적','','','','특이사항'],['','','','','','','학년','반','번호','기준성적'],
+  ['','1학년','1','2','나가짜','여','2학년','4','1','752.18'],['','1학년','1','3','가가짜','여','2학년','4','2','801'],['','','','','여(2)명','','','계:(2)'],['','','','','','','','','','','특이사항'],
+  ['','1학년','2','1','다가짜','여','2학년','1','1','900.5'],['','1학년','2','5','마가짜','여','2학년','4','3','700','중국 유학 예정'],['','1학년','2','6','TESTOVA  ANNA','여','2학년','1','2','610'],['','1학년','2','7','바가짜','여','2학년','1','3','650','*전출예정'],['','','','','여(4)명','','','계:(4)']];
+test('나이스 반편성내역: 두 줄 머리글에서 현재 반과 진급 반을 가른다',()=>{const r=load(NEIS());assert.deepEqual(r.S.map(s=>[s.name,s.pcls,s.pnum,s.cls,s.num1,s.score]),[['나가짜',1,2,4,1,752.18],['가가짜',1,3,4,2,801],['다가짜',2,1,1,1,900.5],['마가짜',2,5,4,3,700],['TESTOVA ANNA',2,6,1,2,610],['바가짜',2,7,1,3,650]]);
+  assert.equal(r.classes,4);assert.ok(r.noBirth);assert.deepEqual(r.notes,[]);assert.deepEqual(r.S.filter(s=>s.out).map(s=>s.name),['바가짜']);});
+test('묶음 이름이 이전학적이어도 바르게 가른다',()=>{const R=NEIS();R[4][6]='이전학적';const r=load(R);assert.deepEqual([r.S[0].cls,r.S[0].num1,r.S[0].pcls,r.S[0].pnum],[1,2,4,1]);});
+test('색칠된 학생을 전출로 표시하고 적힌 사유는 남긴다',()=>{const rows=NEIS(),{L}=M.upSheets([{name:'s',rows,paint:{11:{4:true},13:{4:true}}}]),r=M.upRows([L[0]],L[0].det);assert.deepEqual(r.painted.map(s=>s.name),['마가짜']);assert.equal(r.paintedAll,2);assert.equal(M.upShift(r.S,r.painted),2);
+  M.upMark(r.painted);assert.equal(r.painted[0].memo,'중국 유학 예정');assert.ok(r.painted[0].out);const all=Object.fromEntries(rows.map((_,i)=>[i,{4:true}])),q=M.upSheets([{name:'s',rows,paint:all}]).L;assert.equal(M.upRows(q,q[0].det).painted.length,0);});
+test('2학년용 구글 코드는 영문 이름의 대소문자와 띄어쓰기를 가리지 않는다',()=>{const src=JSON.parse(/const CODE=(".*");\n/.exec(readFileSync(new URL('../grade2/guide/index.html',import.meta.url),'utf8'))[1]),c=new Function(src+';return cleanName')();assert.equal(c('Testova Anna'),c('TESTOVA ANNA'));assert.equal(c('TESTOVA ANNA'),'TESTOVAANNA');assert.equal(c('가가짜A'),'가가짜');assert.equal(c('가가짜(B)'),'가가짜');});
+test('1차 편성 번호를 그대로 지키고, 맞바꾸면 서로의 자리만 바뀐다',()=>{const r=load(NEIS()),w={S:r.S,classes:4,pairs:[],tog:[],notTwin:[],keep:true},at=n=>r.S.find(s=>s.name===n),nums=()=>r.S.map(s=>s.cls+'-'+s.num).join();M.upNumber(r.S,true);assert.equal(nums(),'4-1,4-2,1-1,4-3,1-2,1-3');assert.equal(M.upShift(r.S,[],true),0);
+  const a=at('나가짜'),b=at('TESTOVA ANNA'),was=nums();M.upMove(w,a,1,b,'');assert.deepEqual([a.cls,a.num,b.cls,b.num],[1,2,4,1]);assert.equal(at('가가짜').num,2);assert.equal(at('다가짜').num,1);M.upMove(w,a,4,b,'');assert.equal(nums(),was);
+  M.upMove(w,a,1,null,'');assert.deepEqual([a.num,at('바가짜').num,at('가가짜').num],[3,4,1]);M.upMove(w,a,4,null,'');assert.equal(nums(),was);
+  at('다가짜').out=true;M.upNumber(r.S,true);assert.equal(at('다가짜').num,2);at('다가짜').out=false;M.upNumber(r.S,true);assert.equal(nums(),was);M.upNumber(r.S);assert.equal(at('가가짜').num,1);});
