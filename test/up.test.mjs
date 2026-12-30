@@ -1,7 +1,7 @@
 // 2학년 진급 반편성 시험 (모두 가상 학생)
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
 const f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash,outMemo,upMark,upShift}')();
+const M=new Function(f('core.js')+f('io.js')+f('up-core.js')+'return{upSample,upSampleRows,upSheets,upRows,upCheck,upCandidates,upMove,upNumber,guessOut,hakbun,ko,upMoved,upKid,pairClash,outMemo,upMark,upShift,birthRows,birthMatch}')();
 const load=(rows,name='Sheet1')=>{const{L,byRoom}=M.upSheets([{name,rows}]);return M.upRows(byRoom||[L[0]],L[0].det);};
 const str=R=>R.map(r=>r.map(String)),bad=w=>M.upCheck(w).filter(x=>x.level==='위반'),rosters=w=>w.S.map(s=>[s.name,s.cls,s.num,s.out].join()).sort();
 test('표 형식 그대로 읽는다',()=>{const w=M.upSample(),r=load(str(M.upSampleRows(w)));assert.equal(r.S.length,236);assert.equal(r.classes,8);assert.equal(r.S.filter(s=>s.out).length,32);assert.deepEqual(r.notes,[]);
@@ -52,3 +52,13 @@ test('1차 편성 번호를 그대로 지키고, 맞바꾸면 서로의 자리�
   const a=at('나가짜'),b=at('TESTOVA ANNA'),was=nums();M.upMove(w,a,1,b,'');assert.deepEqual([a.cls,a.num,b.cls,b.num],[1,2,4,1]);assert.equal(at('가가짜').num,2);assert.equal(at('다가짜').num,1);M.upMove(w,a,4,b,'');assert.equal(nums(),was);
   M.upMove(w,a,1,null,'');assert.deepEqual([a.num,at('바가짜').num,at('가가짜').num],[3,4,1]);M.upMove(w,a,4,null,'');assert.equal(nums(),was);
   at('다가짜').out=true;M.upNumber(r.S,true);assert.equal(at('다가짜').num,2);at('다가짜').out=false;M.upNumber(r.S,true);assert.equal(nums(),was);M.upNumber(r.S);assert.equal(at('가가짜').num,1);});
+const kids=L=>L.map(([name,pcls,pnum,birth=''])=>M.upKid({name,pcls,pnum,birth})),born=(S,sheets)=>{const r=M.birthRows(sheets);return{r,m:M.birthMatch(S,r.R)};},fills=L=>L.map(([s,b])=>s.name+s.pcls+'-'+s.pnum+' '+b);
+test('명렬표: 반, 번호, 이름이 맞는 학생에게만 생년월일을 채운다',()=>{const S=kids([['가가짜',1,1],['나가짜',1,2],['가가짜',2,1],['다가짜',2,2],['라가짜',2,3,'130909'],['마가짜',3,1,'130101'],['TESTOVA ANNA',3,2],['바가짜',3,3]]);
+  const{r,m}=born(S,[{name:'Sheet1',rows:[['1학년 명렬표'],['학년','반','번호','성명','생년월일'],['1','1','1','가가짜','2013.03.05.'],['1','1','2','나가짜','130102-4000000'],['1','2','1','가가짜 B','20130607'],['1','2','9','다가짜','130708'],['1','2','3','라가짜','130910'],['1','3','1','마가짜','130101'],['1','3','2','Testova Anna','131111'],['1','4','1','사가짜','130102'],['','','','합계','']]}]);
+  assert.deepEqual(fills(m.fill),['가가짜1-1 130305','나가짜1-2 130102','가가짜2-1 130607','TESTOVA ANNA3-2 131111']);assert.deepEqual(fills(m.weak),['다가짜2-2 130708']);assert.deepEqual(fills(m.diff),['라가짜2-3 130910']);assert.equal(m.same,1);assert.deepEqual(m.left.map(s=>s.name),['바가짜']);assert.deepEqual(m.extra.map(x=>x.name),['사가짜']);assert.equal(r.cut,1);});
+test('명렬표: 반 칸이 없으면 시트 이름이나 제목 줄에서 반을 찾는다',()=>{const S=kids([['가가짜',3,1],['가가짜',4,1]]),H=['번호','성명','생년월일'];
+  for(const sh of[[{name:'1-3',rows:[H,['1','가가짜','130301']]},{name:'1학년 4반',rows:[H,['1','가가짜','130401']]}],[{name:'명렬',rows:[['1학년 3반 명렬표'],H,['1','가가짜','130301'],['1학년 4반 명렬표'],H,['1','가가짜','130401']]}],[{name:'명렬',rows:[['학번','성명','생년월일'],['10301','가가짜','130301'],['10401','가가짜','130401']]}]])assert.deepEqual(fills(born(S,sh).m.fill),['가가짜3-1 130301','가가짜4-1 130401']);});
+test('명렬표: 동명이인을 가릴 수 없거나 생년월일이 엇갈리면 채우지 않는다',()=>{const S=kids([['가가짜',1,1],['가가짜',2,1],['나가짜',1,2],['다가짜',1,3]]),m=born(S,[{name:'s',rows:[['성명','생년월일'],['가가짜','130301'],['나가짜','130101'],['나가짜','130102'],['다가짜','139999']]}]).m;
+  assert.equal(m.fill.length+m.weak.length,0);assert.equal(m.extra.length,1);assert.deepEqual(m.clash.map(s=>s.name),['나가짜']);assert.deepEqual(m.blank.map(s=>s.name),['다가짜']);});
+test('명렬표: 2학년 진급 번호를 1학년 번호로 잘못 쓰지 않는다',()=>{const S=kids([['가가짜',1,1]]),f=H=>born(S,[{name:'s',rows:[H,['1','1','가가짜','130301','5','9']]}]).m;assert.equal(f(['현재 반','현재 번호','성명','생년월일','반','번호']).fill.length,1);
+  const m=born(S,[{name:'s',rows:[['진급반','진급번호','성명','생년월일'],['5','9','가가짜','130301']]}]).m;assert.equal(m.fill.length,1);assert.equal(born(S,[{name:'s',rows:[['반','번호','성명'],['1','1','가가짜']]}]).r.seen,false);});

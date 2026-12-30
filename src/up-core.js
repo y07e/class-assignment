@@ -124,6 +124,31 @@ const upMark=L=>L.forEach(s=>setOut(s,true));
 /* 1차 편성과 번호가 달라지는 학생 수. mark는 전출로 표시할 학생 */
 function upShift(S,mark,keep){const o=new Set(mark),T=S.map(s=>({...s,out:s.out||o.has(s)}));upNumber(T,keep);return T.filter(s=>s.num1&&s.num!==s.num1).length;}
 
+/* ===== 명렬표로 생년월일 채우기 ===== */
+const sameName=n=>/[가-힣]/.test(n)?nameKey(n):n.normalize('NFC').replace(/\s/g,'').toUpperCase();
+/* 명렬표의 반과 번호는 1학년 현재 반과 번호로 본다. 반 칸이 없으면 ‘1학년 3반’ 같은 제목 줄이나 시트 이름에서 찾는다 */
+function birthRows(sheets){
+  const R=[],notes=[],titled=t=>{const m=/1\s*(?:학년|[-_.])\s*(\d{1,2})\s*반?/.exec(t);return m?+m[1]:0;};let cut=0,seen=false,named=false;
+  for(const sh of sheets){const d=upHeader(sh.rows),m=d.map;if(!d.found)continue;named=true;if(!(m.birth>=0))continue;seen=true;
+    if(d.names>1)notes.push(`${sh.name}: 이름 열이 여러 개여서 첫 번째만 읽었습니다. 한 줄에 한 학생씩 이어 붙인 파일로 다시 해 보세요.`);
+    const next=x=>x>=0&&/진급|배정|편성|새|2학년/.test(d.H[x]),use=(a,b)=>m[a]>=0?m[a]:m[b]>=0&&!next(m[b])&&!(m.pcls>=0&&m.cls>=0)?m[b]:-1;
+    let C=use('pcls','cls');const N=use('pnum','num');if(C<0&&!next(m.cls))C=d.H.findIndex(h=>/^(학급|학년반)$/.test(h));
+    let room=C<0?titled(sh.name)||(/^\s*\d{1,2}\s*반\s*$/.test(sh.name)?parseInt(sh.name):0):0;
+    sh.rows.forEach((r,y)=>{const at=x=>x>=0?String(r[x]??'').normalize('NFC').trim():'',name=y<d.end?'':tidyName(at(m.name)),b=cleanBirth(at(m.birth));
+      if(!name||SUMROW.test(name.replace(/\s/g,''))||!b.v&&titled(name)){if(C<0)room=titled(r.join(' '))||room;return;}
+      if(b.cut)cut++;let c=intOf(at(C))||room,n=intOf(at(N));const hk=at(m.hak).replace(/\D/g,'');if((!c||!n)&&/^\d{4,5}$/.test(hk)){c=+hk.slice(1,-2);n=+hk.slice(-2);}
+      R.push({name,c,n,b:b.bad?'':b.v,bad:!!b.bad});});}
+  return{R,notes,cut,seen,named};
+}
+/* fill: 채울 학생, weak: 이름은 하나뿐이지만 반이나 번호가 다른 학생, diff: 이미 다른 생년월일이 있는 학생, clash: 파일에 서로 다른 생년월일이 있는 학생 */
+function birthMatch(S,R){
+  const by=new Map(),hits=new Map(),out={fill:[],weak:[],diff:[],clash:[],blank:[],same:0,extra:[]},push=(m,k,v)=>{m.has(k)||m.set(k,[]);m.get(k).push(v);};S.forEach(s=>push(by,sameName(s.name),s));
+  const loose=[];for(const r of R){const L=by.get(sameName(r.name))||[],T=L.filter(s=>(!r.c||s.pcls===r.c)&&(!r.n||s.pnum===r.n));if(T.length===1)push(hits,T[0],r);else if(!T.length&&L.length===1)loose.push([L[0],r]);else out.extra.push(r);}
+  const far=new Map();loose.forEach(([s,r])=>hits.has(s)?out.extra.push(r):push(far,s,r));
+  const sort=(m,to)=>m.forEach((L,s)=>{const B=[...new Set(L.map(r=>r.b).filter(Boolean))];if(!B.length)out.blank.push(s);else if(B.length>1)out.clash.push(s);else if(s.birth===B[0])out.same++;else if(s.birth)(to==='fill'?out.diff:out.clash).push(to==='fill'?[s,B[0]]:s);else out[to].push([s,B[0],L[0]]);});
+  sort(hits,'fill');sort(far,'weak');out.left=S.filter(s=>!s.birth&&!hits.has(s)&&!far.has(s));return out;
+}
+
 /* 조회에 쓰는 현재 학번: 1학년 3반 5번 → 10305 */
 const hakbun=s=>'1'+String(s.pcls).padStart(2,'0')+String(s.pnum).padStart(2,'0');
 

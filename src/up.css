@@ -12,3 +12,4 @@
 .names:not(:empty){margin-top:5px;border:1px solid var(--line)}.names button{width:100%;border-bottom:1px solid #e4eaf0}.names p{padding:6px 8px}
 
 .ways{display:grid;gap:10px;margin:12px 0 16px}
+.kin{margin:0 0 8px 27px;max-height:110px;overflow:auto;font-size:14.5px}.rest{margin-top:10px}.rest details{border-top:1px solid var(--line);padding:8px 0}.rest summary{cursor:pointer}.rest p{margin-top:6px;max-height:130px;overflow:auto;font-size:14.5px}
