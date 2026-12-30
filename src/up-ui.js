@@ -109,11 +109,20 @@ function importDlg(){
 }
 
 /* --- 학생 찾아 고르기 --- */
-function finder(box,skip,on){
-  box.innerHTML='<input placeholder="이름 또는 1학년 현재 반-번호" aria-label="학생 찾기" autocomplete="off"><div class="found" aria-live="polite"></div>';const q=box.querySelector('input'),f=box.querySelector('.found'),get=()=>q.value.trim()?ST.S.filter(s=>!skip().includes(s)&&match(s,q.value)):[];
-  const show=()=>{const L=get();f.innerHTML=q.value.trim()?L.slice(0,6).map(s=>`<button type="button" data-add="${s.id}"><b>${h(s.name)}</b> ${nowLong(s)} <span class="sub">진급 ${s.cls||'?'}반${s.out?', 전출 예정':''}</span></button>`).join('')+(L.length?L.length>6?`<p class="sub">외 ${L.length-6}명. 이름을 더 입력하세요.</p>`:'':'<p class="sub">찾는 학생이 없습니다.</p>'):'';};
-  const add=s=>{q.value='';show();on(s);q.focus();};q.oninput=show;q.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();if(e.isComposing)return;const L=get();if(L.length===1)add(L[0]);};
-  f.onclick=e=>{const b=e.target.closest('[data-add]');if(b)add(byId(b.dataset.add));};return q;
+/* 1학년 반을 누르면 그 반 학생이 번호순으로 펼쳐지고, 눌러서 고르거나 뺀다. mem은 창을 다시 그려도 펼친 반을 기억한다 */
+function finder(box,{has,blocked,add,drop},mem={}){
+  const P=[...new Set(ST.S.map(s=>s.pcls).filter(Boolean))].sort((a,b)=>a-b);
+  box.innerHTML=`<div class="chips pcs" role="group" aria-label="1학년 현재 반 고르기">${P.map(c=>`<button type="button" data-pc="${c}">${c}반</button>`).join('')}<button type="button" data-pc="name">이름 찾기</button></div><div class="picks"></div>`;
+  const list=box.querySelector('.picks'),kid=(s,long)=>`<button type="button" data-pick="${s.id}" aria-pressed="${has(s)}" ${!has(s)&&blocked(s)?'disabled':''}>${long?`<b>${h(s.name)}</b> ${nowLong(s)}`:`<span>${s.pnum||'?'}</span><b>${h(s.name)}</b>`}</button>`;
+  const found=()=>mem.q?.trim()?ST.S.filter(s=>match(s,mem.q)):[];
+  const names=()=>{const L=found(),e=list.querySelector('.names');e.innerHTML=L.slice(0,8).map(s=>kid(s,true)).join('')+(mem.q?.trim()?L.length>8?`<p class="sub">외 ${L.length-8}명. 이름을 더 입력하세요.</p>`:L.length?'':'<p class="sub">찾는 학생이 없습니다.</p>':'');};
+  const show=()=>{const top=list.querySelector('.nums')?.scrollTop??mem.top??0;box.querySelectorAll('[data-pc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pc===String(mem.at)));
+    if(mem.at==='name'){list.innerHTML=`<input placeholder="이름 또는 1학년 현재 반-번호" aria-label="학생 이름 찾기" autocomplete="off" value="${h(mem.q||'')}"><div class="names" aria-live="polite"></div>`;const q=list.querySelector('input');q.oninput=()=>{mem.q=q.value;names();};q.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};names();}
+    else{list.innerHTML=mem.at?`<div class="nums" role="group" aria-label="1학년 ${mem.at}반 학생">${ST.S.filter(s=>s.pcls===+mem.at).sort((a,b)=>a.pnum-b.pnum).map(s=>kid(s)).join('')}</div>`:'';if(mem.at)list.firstChild.scrollTop=top;}};
+  box.onclick=e=>{const c=e.target.closest('[data-pc]'),b=e.target.closest('[data-pick]');
+    if(c){mem.at=String(mem.at)===c.dataset.pc?'':c.dataset.pc;mem.top=0;mem.q='';list.innerHTML='';show();if(mem.at==='name')list.querySelector('input').focus();}
+    else if(b){const s=byId(b.dataset.pick);mem.top=list.querySelector('.nums')?.scrollTop||0;mem.last=s.id;(has(s)?drop:add)(s);}};
+  show();return{show};
 }
 const got=s=>`<button type="button" class="got" data-drop="${s.id}" aria-label="${h(s.name)} 빼기"><b>${h(s.name)}</b> ${now(s)}${s.cls?`, 진급 ${s.cls}반`:''} <span aria-hidden="true">×</span></button>`;
 /* 여러 명을 한꺼번에 골라 서로 다른 반으로 */
@@ -121,9 +130,9 @@ function pairDlg(){
   let L=[];
   dialog(`<h2>떨어뜨릴 학생 정하기</h2><p class="sub">서로 다른 반이 되어야 하는 학생을 2명 이상 고르세요. 쌍둥이도 여기서 정합니다. 사유는 적지 않습니다.</p><div class="gap"><div class="chosen"></div><div id="fd"></div></div><p class="err" role="alert"></p><div id="old"></div><div class="foot"><button class="btn" type="button" id="no">닫기</button><button class="btn main" type="submit">서로 떨어뜨리기</button></div>`,d=>{
     const show=()=>{d.querySelector('.chosen').innerHTML=L.map(got).join('');$('#old').innerHTML=ST.pairs.length?`<h3>이미 정한 학생</h3><div class="chosen gap">${ST.pairs.map((p,i)=>{const[a,b]=p.map(byId);return a&&b?`<button type="button" class="got" data-cut="${i}" aria-label="${h(a.name)}, ${h(b.name)} 풀기"><b>${h(a.name)}, ${h(b.name)}</b> <span aria-hidden="true">×</span></button>`:'';}).join('')}</div>`:'';};
-    const q=finder($('#fd'),()=>L,s=>{L.push(s);d.querySelector('.err').textContent='';show();});show();q.focus();$('#no').onclick=shut;
-    d.querySelector('form').onclick=e=>{const b=e.target.closest('[data-drop],[data-cut]');if(!b)return;if(b.dataset.cut){snap();ST.pairs=ST.pairs.filter((_,i)=>i!==+b.dataset.cut);touch();render();}else L=L.filter(s=>s.id!==b.dataset.drop);show();};
-    d.querySelector('form').onsubmit=e=>{e.preventDefault();if(L.length<2){d.querySelector('.err').textContent=q.value.trim()?'아래 목록에서 학생을 눌러 고르세요.':'학생을 2명 이상 고르세요.';return;}
+    const F=finder($('#fd'),{has:s=>L.includes(s),blocked:()=>false,add:s=>{L.push(s);d.querySelector('.err').textContent='';show();F.show();},drop:s=>{L=L.filter(x=>x!==s);show();F.show();}});show();$('#fd button').focus();$('#no').onclick=shut;
+    d.querySelector('form').onclick=e=>{const b=e.target.closest('[data-drop],[data-cut]');if(!b)return;if(b.dataset.cut){snap();ST.pairs=ST.pairs.filter((_,i)=>i!==+b.dataset.cut);touch();render();}else L=L.filter(s=>s.id!==b.dataset.drop);show();F.show();};
+    d.querySelector('form').onsubmit=e=>{e.preventDefault();if(L.length<2){d.querySelector('.err').textContent='학생을 2명 이상 고르세요.';return;}
       const old=[...ST.pairs];snap();L.forEach((a,i)=>L.slice(i+1).forEach(b=>addPair(a.id,b.id)));const c=pairClash(ST.pairs,ST.tog);if(c){d.querySelector('.err').textContent=clashText(c);ST.pairs=old;undo.pop();return;}touch();shut();render();const same=L.some((a,i)=>L.slice(i+1).some(b=>a.cls===b.cls));toast(same?'같은 반인 학생이 있습니다. 점검에서 옮기세요':'저장했습니다. 지금 모두 다른 반입니다');};});
 }
 const addPair=(a,b,k='pairs')=>{if(!ST[k].some(p=>pairKey(...p)===pairKey(a,b)))ST[k].push([a,b]);};
@@ -131,10 +140,12 @@ const clashText=p=>`${byId(p[0]).name}, ${byId(p[1]).name} 학생은 떨어뜨�
 /* 한 학생의 떨어뜨릴 학생(pairs)·붙일 학생(tog) 칸. now에 고른 학생을 담고 바뀔 때마다 알린다 */
 const LINK=[['pairs','떨어뜨릴 학생','같은 반이 되면 안 되는 학생'],['tog','붙일 학생','꼭 같은 반이 되어야 하는 학생']];
 const linkBoxes=()=>LINK.map(([k,t,d])=>`<div class="opt" data-link="${k}"><div><b>${t}</b><span class="sub">${d}</span></div><div><div class="chosen"></div><div class="fd"></div></div></div>`).join('');
-function linkers(d,s,now,on=()=>{}){
-  return LINK.map(([k,t])=>{const box=d.querySelector(`[data-link=${k}]`),c=box.querySelector('.chosen'),show=()=>c.innerHTML=now[k].map(got).join('');
-    const q=finder(box.querySelector('.fd'),()=>[s,...now.pairs,...now.tog],x=>{now[k].push(x);show();on(k);});q.setAttribute('aria-label',t+' 찾기');show();
-    c.onclick=e=>{const b=e.target.closest('[data-drop]');if(b){now[k]=now[k].filter(x=>x.id!==b.dataset.drop);show();on(k);}};return q;});
+function linkers(d,s,now,on=()=>{},mem={}){
+  const all=LINK.map(([k])=>{const box=d.querySelector(`[data-link=${k}]`),c=box.querySelector('.chosen');
+    const add=x=>{now[k].push(x);redo();on(k);},drop=x=>{now[k]=now[k].filter(y=>y!==x);redo();on(k);};
+    const F=finder(box.querySelector('.fd'),{has:x=>now[k].includes(x),blocked:x=>x===s||now.pairs.includes(x)||now.tog.includes(x),add,drop},mem[k]??={});
+    c.onclick=e=>{const b=e.target.closest('[data-drop]');if(b)drop(byId(b.dataset.drop));};return()=>{c.innerHTML=now[k].map(got).join('');F.show();};});
+  const redo=()=>all.forEach(f=>f());redo();
 }
 const setLinks=(s,now)=>{for(const[k]of LINK){ST[k]=ST[k].filter(p=>!p.includes(s.id));now[k].forEach(x=>addPair(s.id,x.id,k));}};
 // 미리 넣어 보고 서로 어긋나면 원래대로 돌린다
@@ -146,24 +157,24 @@ function editDlg(s){
   ${linkBoxes()}
   <div class="opt"><div><b>비고</b></div><div><input data-f="memo" value="${h(s.memo)}" aria-label="비고" autocomplete="off"></div></div></div><p class="err" role="alert"></p>
   <div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">저장</button></div>`,d=>{
-    d.classList.add('edit');$('#no').onclick=shut;const Q=linkers(d,s,now2),mm=d.querySelector('[data-f=memo]');$('#fo').onchange=e=>{mm.value=outMemo(mm.value,e.target.checked);};
+    d.classList.add('edit');$('#no').onclick=shut;linkers(d,s,now2);const mm=d.querySelector('[data-f=memo]');$('#fo').onchange=e=>{mm.value=outMemo(mm.value,e.target.checked);};
     d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=k=>d.querySelector(`[data-f="${k}"]`).value.normalize('NFC').trim(),b=cleanBirth(g('birth')),name=g('name').replace(/\s+/g,''),pcls=intOf(g('pcls')),pnum=intOf(g('pnum')),twice=pcls&&pnum&&ST.S.find(x=>x!==s&&x.pcls===pcls&&x.pnum===pnum);
-      const m=!name?'성명을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 130305':twice?`현재 ${pcls}반 ${pnum}번은 ${twice.name} 학생입니다.`:Q.some(q=>q.value.trim())?'찾는 칸에 적은 이름을 목록에서 눌러 고르거나 지우세요.':tryLinks(s,now2);if(m){d.querySelector('.err').textContent=m;return;}
+      const m=!name?'성명을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 130305':twice?`현재 ${pcls}반 ${pnum}번은 ${twice.name} 학생입니다.`:tryLinks(s,now2);if(m){d.querySelector('.err').textContent=m;return;}
       undo=[];Object.assign(s,{name,birth:b.v,pcls,pnum,memo:g('memo'),out:$('#fo').checked});upNumber(ST.S);touch();shut();render();toast(`${s.name} 학생 정보를 저장했습니다`);
       const r=document.querySelector(`tr[data-edit="${s.id}"]`);if(r){r.classList.add('saved');r.scrollIntoView({block:'nearest'});r.focus({preventScroll:true});}};});
 }
-function moveDlg(s){
+function moveDlg(s,mem={}){
   const all=upCandidates(ST,s),kid=(x,l='')=>`<div class="who"><b>${h(x.name)}</b><span>${nowLong(x)}</span>${x.score!=null?`<span class="sub">성적 ${x.score}</span>`:''}${x.out?'<span class="tag ot">전출 예정</span>':''}${l}</div>`,now2={pairs:apart(s),tog:glued(s)};
   dialog(`<div class="mv"><div class="me"><p class="sub">옮길 학생</p><span class="plate">${s.cls?'2 - '+s.cls:'반 없음'}</span>${kid(s)}${s.cls&&upMoved(s)?`<p class="movedline">1차 편성 ${s.cls1?s.cls1+'반':'없음'}${s.mate?`, ${h(s.mate)} 학생과 맞바꿈`:''}</p>`:''}<div class="links">${linkBoxes()}<p class="err" role="alert"></p></div><button class="btn text" type="button" id="info">학생 정보 수정</button></div>
   <div class="to"><h2>${s.cls?'누구와 바꿀까요?':'어느 반에 넣을까요?'}</h2><div class="chips gap" role="group" aria-label="반 고르기"><button type="button" data-c="0">추천</button>${rooms().filter(c=>c!==s.cls).map(c=>`<button type="button" data-c="${c}">${c}반${s.cls1===c?' (1차)':''}</button>`).join('')}</div><ul class="cands" id="cands"></ul></div></div><div class="foot"><button class="btn" type="button" id="no">닫기</button></div>`,d=>{
     d.classList.add('wide');$('#no').onclick=shut;$('#info').onclick=()=>editDlg(s);
     // 고르는 즉시 저장하고 추천을 새로 계산한다
-    linkers(d,s,now2,k=>{snap();const m=tryLinks(s,now2);if(m)undo.pop();else touch();render();moveDlg(s);$('#dlg .err').textContent=m;$(`#dlg [data-link=${k}] input`).focus();});
+    linkers(d,s,now2,k=>{snap();const m=tryLinks(s,now2);if(m)undo.pop();else touch();render();moveDlg(s,mem);$('#dlg .err').textContent=m;($(`#dlg [data-link=${k}] [data-pick="${mem[k].last}"]`)||$(`#dlg [data-link=${k}] [data-pc]`)).focus({preventScroll:true});},mem);
     const show=c=>{d.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c));
       const L=c?all.filter(x=>x.c===c).sort((a,b)=>!!a.t-!!b.t||a.score-b.score):rooms().map(k=>all.find(x=>x.c===k&&(x.t||!s.cls))).filter(Boolean).sort((a,b)=>a.score-b.score||a.c-b.c);
       $('#cands').innerHTML=L.map(x=>{const good=[...(x.solved.length?[`${[...new Set([...x.solved].sort((a,b)=>b.ids.includes(s.id)-a.ids.includes(s.id)).map(m=>m.rule))].join(', ')} 문제 해결`]:[]),...(x.made.length?[]:['새로 생기는 문제 없음']),...(x.diff!=null?[`성적 차이 ${Math.round(x.diff*10)/10}`]:[]),...(x.t&&x.t.pcls===s.pcls?['같은 현재 학급']:[])];
         return`<li><span class="plate">2 - ${x.c}</span>${x.t?kid(x.t,upMoved(x.t)?'<span class="tag mvt">이미 옮긴 학생</span>':''):`<div class="who"><b>${s.cls?'혼자 옮기기':'이 반에 넣기'}</b></div>`}<button class="btn ${x.v?'':'main'}" type="button" data-k="${all.indexOf(x)}">${x.t?'맞바꾸기':'옮기기'}</button><p>${good.length?`<span class="good">${good.join(', ')}</span>`:''}${x.t&&x.t.out!==s.out?'<span>전출 여부가 달라 전출 뒤 인원이 바뀝니다.</span>':''}${x.made.map(m=>`<span class="${m.level==='위반'?'badc':''}">${m.level==='위반'?'고칠 곳 생김':'확인'}: ${h(m.text)}</span>`).join('')}</p></li>`;}).join('');$('#cands').scrollTop=0;};
-    d.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b)show(+b.dataset.c);};
+    d.querySelector('.to .chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b)show(+b.dataset.c);};
     $('#cands').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const{c,t,solved}=all[+b.dataset.k],from=s.cls;snap();upMove(ST,s,c,t,[...new Set(solved.map(x=>x.rule))].join(', '));touch();seen=new Set([s.id,...(t?[t.id]:[])]);shut();render();toast(t?`${s.name}(${c}반)과 ${t.name}(${from}반) 학생을 맞바꿨습니다`:`${s.name} 학생을 ${c}반에 넣었습니다`);};
     show(0);});
 }

@@ -4,5 +4,9 @@
 #print .names{flex:0 0 112mm}
 .sheet th:last-child{width:auto}
 .by{display:flex}.by button{flex:auto;padding-inline:5px;font-size:14px;white-space:nowrap}
-.mv{grid-template-columns:264px minmax(0,1fr)}.links{margin-top:12px;border-top:1px solid var(--line)}.links .opt{grid-template-columns:minmax(0,1fr);gap:5px;padding:9px 0}.links .opt:last-of-type{border-bottom:0}.links input{width:100%}.links .got{font-size:14px;text-align:left}.links .err:empty{display:none}.opt .fd input{width:min(270px,100%)}.links .fd input{width:100%}
+.mv{grid-template-columns:264px minmax(0,1fr)}.links{margin-top:12px;border-top:1px solid var(--line)}.links .opt{grid-template-columns:minmax(0,1fr);gap:5px;padding:9px 0}.links .opt:last-of-type{border-bottom:0}.links input{width:100%}.links .got{font-size:14px;text-align:left}.links .err:empty{display:none}
 @media(max-width:720px){.mv{grid-template-columns:minmax(0,1fr)}}
+.edit .dlg .pcs button,.pcs button{padding:4px 9px;font-size:14px}.picks:not(:empty){margin-top:7px}.picks input{width:100%}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);max-height:236px;overflow:auto}.picks button{border:0;background:#fff;text-align:left;padding:6px 8px;display:flex;gap:7px;align-items:baseline}.nums span{color:var(--sub);font-size:13px;min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+.picks button:hover:not(:disabled){background:#e3eefa}.picks button[aria-pressed=true]{background:var(--ink);color:#fff}.picks button[aria-pressed=true] span{color:#fff}.picks button:disabled{color:#8a96a3;background:#f0f3f6;cursor:not-allowed}.picks button:focus-visible{outline-offset:-3px}
+.names:not(:empty){margin-top:5px;border:1px solid var(--line)}.names button{width:100%;border-bottom:1px solid #e4eaf0}.names p{padding:6px 8px}
