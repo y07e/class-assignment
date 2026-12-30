@@ -6,7 +6,12 @@ const pairKey=(a,b)=>[a,b].sort().join('|');
 const upOrder=(a,b)=>a.out-b.out||ko(a.name,b.name)||ko(a.birth,b.birth)||a.pcls-b.pcls||a.pnum-b.pnum;
 function upNumber(S){const m=new Map();S.forEach(s=>{m.has(s.cls)||m.set(s.cls,[]);m.get(s.cls).push(s);});for(const[c,L]of m)L.sort(upOrder).forEach((s,i)=>s.num=c?i+1:0);}
 const gapOf=a=>Math.max(...a)-Math.min(...a);
-/* w={S,classes,pairs:[[id,id]],notTwin:[key]} */
+/* 붙이기로 한 학생끼리 이어 보면 떨어뜨릴 학생과 한 묶음이 되는 경우: 둘 다 지킬 수 없다 */
+function pairClash(pairs,tog){
+  const up=new Map(),top=x=>{while(up.has(x))x=up.get(x);return x;};tog.forEach(([a,b])=>{a=top(a);b=top(b);if(a!==b)up.set(a,b);});
+  return pairs.find(([a,b])=>top(a)===top(b))||null;
+}
+/* w={S,classes,pairs:떨어뜨릴 [[id,id]],tog:붙일 [[id,id]],notTwin:[key]} */
 function upCheck(w){
   const{S,classes:C}=w,out=[],at=new Map(S.map(s=>[s.id,s])),nm=s=>`${s.name}(${s.pcls?`1학년 ${s.pcls}반${s.pnum?` ${s.pnum}번`:''}`:'현재 반 모름'})`;
   const add=(level,rule,text,key,ids=[],x={})=>out.push({level,rule,text,key:rule+'|'+key,ids,...x});
@@ -14,10 +19,12 @@ function upCheck(w){
     add(o.length?'확인':'위반',rule,`${nm(a)}, ${nm(b)} 학생이 같은 ${a.cls}반입니다.${o.length?` ${o.map(s=>s.name+nm(s).slice(s.name.length)).join(', ')} 학생이 전출하면 해결됩니다.`:''}`,pairKey(a.id,b.id),[a.id,b.id]);};
   S.filter(s=>!s.cls).forEach(s=>add('위반','반 없음',`${nm(s)} 학생의 반이 아직 정해지지 않았습니다.`,s.id,[s.id]));
   w.pairs.forEach(([a,b])=>together(at.get(a),at.get(b),'떨어뜨릴 학생'));
+  const tog=w.tog||[],glued=new Set(tog.map(p=>pairKey(...p)));
+  tog.forEach(([x,y])=>{const a=at.get(x),b=at.get(y);if(!a||!b||!a.cls||!b.cls||a.cls===b.cls)return;add(a.out!==b.out?'확인':'위반','붙일 학생',`${nm(a)} 학생은 ${a.cls}반, ${nm(b)} 학생은 ${b.cls}반으로 떨어져 있습니다.${a.out!==b.out?' 둘 중 한 명은 전출 예정입니다.':''}`,pairKey(x,y),[x,y]);});
   const group=f=>{const m=new Map();S.forEach(s=>{const k=f(s);if(k){m.has(k)||m.set(k,[]);m.get(k).push(s);}});return[...m.values()].filter(g=>g.length>1);},each=(g,f)=>g.forEach((a,i)=>g.slice(i+1).forEach(b=>f(a,b)));
-  group(s=>nameKey(s.name)).forEach(g=>each(g,(a,b)=>together(a,b,'동명이인')));
+  group(s=>nameKey(s.name)).forEach(g=>each(g,(a,b)=>{if(!glued.has(pairKey(a.id,b.id)))together(a,b,'동명이인');}));
   // 성과 생년월일이 같으면 쌍둥이일 수 있다. 우연히 같은 경우도 있어 확인만 부탁한다
-  const known=new Set([...w.pairs.map(p=>pairKey(...p)),...w.notTwin]);
+  const known=new Set([...glued,...w.pairs.map(p=>pairKey(...p)),...w.notTwin]);
   group(s=>s.birth&&s.name?s.name[0]+s.birth:'').forEach(g=>each(g,(a,b)=>{const k=pairKey(a.id,b.id);if(a.cls&&a.cls===b.cls&&!known.has(k)&&nameKey(a.name)!==nameKey(b.name))add('확인','쌍둥이인지 확인',`${nm(a)}, ${nm(b)} 학생은 성과 생년월일이 같고 둘 다 ${a.cls}반입니다.`,k,[a.id,b.id],{twin:[a.id,b.id]});}));
   const cnt=f=>Array.from({length:C},(_,c)=>S.filter(s=>s.cls===c+1&&f(s)).length);
   const stay=cnt(s=>!s.out),all=cnt(()=>true),room=(a,v)=>a.flatMap((x,i)=>x===v?[i+1]:[]).join(', ')+'반';
@@ -34,7 +41,7 @@ function upCandidates(w,s){
     const was=new Map([...base.values()].filter(x=>x.kin).map(x=>[x.kin,x.n])),left=new Set(now.map(x=>x.kin).filter(Boolean));
     const made=now.filter(x=>x.kin?!(was.get(x.kin)>=x.n):!base.has(x.key)),solved=[...base.values()].filter(x=>x.kin?!left.has(x.kin):!keys.has(x.key)),n=(L,l)=>L.filter(x=>x.level===l).length;
     const diff=t&&s.score!=null&&t.score!=null?Math.abs(s.score-t.score):null;
-    return{c,t,made,solved,diff,v:n(made,'위반'),score:(n(made,'위반')-n(solved,'위반'))*1000+(n(made,'확인')-n(solved,'확인'))*100+(t&&t.out!==s.out?60:0)+(diff==null?0:Math.min(50,diff/sd*20))-(t&&t.pcls===s.pcls?4:0)+(t&&upMoved(t)?6:0)};};
+    return{c,t,made,solved,diff,v:n(made,'위반'),score:(n(made,'위반')-n(solved,'위반'))*1000+(n(made,'확인')-n(solved,'확인'))*100-solved.filter(x=>x.ids.includes(s.id)).length*2500+(t&&t.out!==s.out?60:0)+(diff==null?0:Math.min(50,diff/sd*20))-(t&&t.pcls===s.pcls?4:0)+(t&&upMoved(t)?6:0)};};
   const L=[];for(let c=1;c<=w.classes;c++)if(c!==from){L.push(run(c));if(from)w.S.filter(x=>x.cls===c).sort(upOrder).forEach(t=>L.push(run(c,t)));}
   return L.sort((a,b)=>a.score-b.score||a.c-b.c);
 }
@@ -49,7 +56,7 @@ function guessOut(S){
 }
 
 /* ===== 1차 편성 파일 읽기 ===== */
-const UPF=[['cls','새 반 (1차 편성)',['반','2학년반','새반','배정반','진급반','편성반','학반']],['num','새 번호',['번호','2학년번호','새번호','배정번호','진급번호']],['name','성명',['성명','이름','학생명','학생이름']],['birth','생년월일',['생년월일','주민등록번호','주민번호','생일']],['pcls','현재 반',['현재반','1학년반','이전반','현반','전반','기존반','이전학반','원반']],['pnum','현재 번호',['현재번호','1학년번호','이전번호','현번호','기존번호']],['hak','현재 학번',['학번','현재학번','이전학번']],['score','성적',['성적','총점','평균','점수','석차']],['out','전출',['전출','전출예정']],['sep','분리',['분리','떨어뜨릴학생']],['memo','비고',['비고','메모','특이사항']]];
+const UPF=[['cls','새 반 (1차 편성)',['반','2학년반','새반','배정반','진급반','편성반','학반']],['num','새 번호',['번호','2학년번호','새번호','배정번호','진급번호']],['name','성명',['성명','이름','학생명','학생이름']],['birth','생년월일',['생년월일','주민등록번호','주민번호','생일']],['pcls','1학년 현재 반',['현재반','1학년반','이전반','현반','전반','기존반','이전학반','원반']],['pnum','1학년 현재 번호',['현재번호','1학년번호','이전번호','현번호','기존번호']],['hak','1학년 현재 학번',['학번','현재학번','이전학번']],['score','성적',['성적','총점','평균','점수','석차']],['out','전출',['전출','전출예정']],['sep','분리',['분리','떨어뜨릴학생']],['memo','비고',['비고','메모','특이사항']]];
 function upHeader(rows){
   const isName=c=>/^(이름|성명|학생명|학생이름)$/.test(hkey(c));let y=rows.slice(0,15).findIndex(r=>r.some(isName));const found=y>=0;if(!found)y=0;
   const H=(rows[y]||[]).map(hkey),used=new Set(),map={};

@@ -1,12 +1,12 @@
 /* ===== 2학년 진급 반편성 화면 ===== */
 const SITE='https://y07e.github.io/class-assignment/grade2/lookup/';
-const fresh=()=>({kind:'up',year:2027,school:'양산여자중학교',S:[],classes:8,pairs:[],notTwin:[],done:false,sample:false,outToo:true});
-let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',room=0,kind='',seen=new Set(),bad=[],onlyMoved=false,pend=null;
+const fresh=()=>({kind:'up',year:2027,school:'양산여자중학교',S:[],classes:8,pairs:[],tog:[],notTwin:[],done:false,sample:false,outToo:true});
+let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',room=0,by='new',kind='',seen=new Set(),bad=[],onlyMoved=false,pend=null;
 const tip=()=>{},touch=()=>{dirty=true;},rooms=()=>Array.from({length:ST.classes},(_,i)=>i+1),inRoom=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),byId=i=>ST.S.find(s=>s.id===i);
 const now=s=>s.pcls&&s.pnum?`${s.pcls}-${s.pnum}`:'',nowLong=s=>s.pcls?`1학년 ${s.pcls}반${s.pnum?` ${s.pnum}번`:''}`:'현재 반 모름';
 const match=(s,q)=>q.normalize('NFC').trim().split(/\s+/).every(w=>s.name.includes(w)||now(s)===w||w===s.pcls+'반'||s.memo.includes(w)),hit=s=>!!find.trim()&&match(s,find);
-const apart=s=>ST.pairs.filter(p=>p.includes(s.id)).map(p=>byId(p[0]===s.id?p[1]:p[0])).filter(Boolean),movedKids=()=>ST.S.filter(s=>s.cls&&upMoved(s)),outs=()=>ST.S.filter(s=>s.out).length,must=()=>bad.filter(x=>x.level==='위반').length;
-const snap=()=>{undo.push(JSON.stringify([ST.S.map(s=>[s.id,s.cls,s.num,s.mate,s.why]),ST.pairs,ST.notTwin]));if(undo.length>50)undo.shift();};
+const linked=(s,k)=>ST[k].filter(p=>p.includes(s.id)).map(p=>byId(p[0]===s.id?p[1]:p[0])).filter(Boolean),apart=s=>linked(s,'pairs'),glued=s=>linked(s,'tog'),movedKids=()=>ST.S.filter(s=>s.cls&&upMoved(s)),outs=()=>ST.S.filter(s=>s.out).length,must=()=>bad.filter(x=>x.level==='위반').length;
+const snap=()=>{undo.push(JSON.stringify([ST.S.map(s=>[s.id,s.cls,s.num,s.mate,s.why]),ST.pairs,ST.notTwin,ST.tog]));if(undo.length>50)undo.shift();};
 const reset=()=>{find='';room=0;kind='';seen.clear();onlyMoved=false;};
 const clean=t=>String(t).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]+/,'');
 async function copy(text,b,done){try{await navigator.clipboard.writeText(text);b.textContent=done;}catch{toast('복사하지 못했습니다. 화면의 내용을 직접 선택해 복사하세요');}}
@@ -26,40 +26,40 @@ function vStart(){
   <p class="sub">1차 편성 결과는 그대로 두고, 떨어뜨릴 학생만 찾아 옮긴 뒤 번호를 매깁니다. 파일은 이 컴퓨터 안에서만 처리되고 인터넷으로 전송되지 않습니다.</p>
   <button class="btn main big" data-act="pick">1차 편성 파일 선택</button>
   <dl><div><dt>칸을 맞춰 새로 적으려면</dt><dd><button class="btn text" data-act="template">빈 양식 받기</button></dd></div><div><dt>먼저 써 보고 싶다면</dt><dd><button class="btn text" data-act="sample">가상 명단으로 시험하기</button></dd></div></dl></div>
-  <div class="sheet" id="drop"><table><caption>파일에 필요한 칸 (예시)</caption><thead><tr>${['반','번호','성명','생년월일','현재 반','현재 번호','비고'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${row(['1','1','김가짜','130101','3','5',''])}${row(['1','2','이가짜','130202','7','12',''])}${row(['1','30','박가짜','130303','5','20','전출'])}</tbody><tbody aria-hidden="true">${row(Array(7).fill('')).repeat(5)}</tbody></table>
+  <div class="sheet" id="drop"><table><caption>파일에 필요한 칸 (예시)</caption><thead><tr>${['반','번호','성명','생년월일','1학년 현재 반','1학년 현재 번호','비고'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${row(['1','1','김가짜','130101','3','5',''])}${row(['1','2','이가짜','130202','7','12',''])}${row(['1','30','박가짜','130303','5','20','전출'])}</tbody><tbody aria-hidden="true">${row(Array(7).fill('')).repeat(5)}</tbody></table>
   <p class="here"><b>파일을 여기에 놓아도 됩니다</b>엑셀(.xlsx), CSV</p><p class="warn">반별로 시트가 나뉜 파일도 됩니다. 주민번호 뒷자리는 넣지 마세요.</p></div></div>`;
 }
 function vList(){
   const S=ST.S,lack=s=>!s.cls||!s.pcls||!s.pnum||!/^\d{6}$/.test(s.birth),sc=S.some(s=>s.score!=null);
-  const K=[['out','전출 예정',s=>s.out],['apart','떨어뜨릴 학생',s=>apart(s).length],['moved','옮긴 학생',s=>s.cls&&upMoved(s)],['lack','빠진 내용 있음',lack]].map(x=>[...x,S.filter(x[2]).length]).filter(x=>x[3]);
-  if(!K.some(x=>x[0]===kind))kind='';const k=K.find(x=>x[0]===kind),L=S.filter(s=>(!room||s.cls===room)&&(!k||k[2](s))&&(!find.trim()||hit(s))).sort((a,b)=>(a.cls||99)-(b.cls||99)||a.num-b.num),nl=S.filter(lack).length;
-  const side=(n,v,t)=>`<button data-room="${v}" aria-pressed="${room===v}"><span>${t}</span><b>${n}</b></button>`,cell=(v,w)=>`<td${w?' class="warn"':''}>${h(v||(w?'없음':''))}</td>`;
-  return`<div class="verdict"><div><h2>학생 ${S.length}명, 전출 예정 ${outs()}명</h2><p class="sub">${ST.sample?'가상 명단입니다. ':''}${ST.classes}개 반으로 1차 편성된 명단입니다. ${nl?`<button class="btn text badc" data-kind="lack">빠진 내용이 있는 학생 ${nl}명 보기</button>`:'새 반, 현재 반과 번호, 생년월일이 모두 있습니다.'}</p></div>
+  const K=[['out','전출 예정',s=>s.out],['apart','떨어뜨릴 학생',s=>apart(s).length],['glued','붙일 학생',s=>glued(s).length],['moved','옮긴 학생',s=>s.cls&&upMoved(s)],['lack','빠진 내용 있음',lack]].map(x=>[...x,S.filter(x[2]).length]).filter(x=>x[3]);
+  if(!K.some(x=>x[0]===kind))kind='';const k=K.find(x=>x[0]===kind),old=by==='old',home=s=>old?s.pcls:s.cls,L=S.filter(s=>(!room||home(s)===room)&&(!k||k[2](s))&&(!find.trim()||hit(s))).sort((a,b)=>(home(a)||99)-(home(b)||99)||(old?a.pnum-b.pnum:a.num-b.num)),nl=S.filter(lack).length;
+  const side=(n,v,t)=>`<button data-room="${v}" aria-pressed="${room===v}"><span>${t}</span><b>${n}</b></button>`,cell=(v,w)=>`<td${w?' class="warn"':''}>${h(v||(w?'없음':''))}</td>`,next=s=>cell(s.cls?'2 - '+s.cls:'',!s.cls)+cell(s.num),was=s=>cell(s.pcls?'1 - '+s.pcls:'',!s.pcls)+cell(s.pnum,!s.pnum);
+  return`<div class="verdict"><div><h2>학생 ${S.length}명, 전출 예정 ${outs()}명</h2><p class="sub">${ST.sample?'가상 명단입니다. ':''}${ST.classes}개 반으로 1차 편성된 명단입니다. ${nl?`<button class="btn text badc" data-kind="lack">빠진 내용이 있는 학생 ${nl}명 보기</button>`:'새 반, 1학년 현재 반과 번호, 생년월일이 모두 있습니다.'}</p></div>
   <div class="bar"><button class="btn" data-act="pick">다른 파일 불러오기</button><button class="btn main" data-step="work">분리·조정하기</button></div></div>
-  <div class="roster"><aside><h3>새 반</h3><div class="schools" role="group" aria-label="반별로 보기">${side(S.length,0,'전체')}${rooms().map(c=>side(S.filter(s=>s.cls===c).length,c,'2 - '+c)).join('')}</div></aside>
-  <section><div class="bar tools"><input id="find" value="${h(find)}" placeholder="이름 또는 현재 반-번호" aria-label="찾기"><div class="chips" role="group" aria-label="항목별로 보기">${K.map(([a,n,,c])=>`<button data-kind="${a}" aria-pressed="${kind===a}">${n} ${c}</button>`).join('')}</div></div>
-  <div class="hint"><p><b>전출 예정 표시가 맞는지 확인하세요.</b> ${ST.done?'편성을 확정해 고칠 수 없습니다.':'떨어뜨릴 학생은 이름을 눌러 정합니다.'}${room||k||find.trim()?` <b role="status">${L.length}명</b>을 보고 있습니다. <button class="btn text" data-act="all">전체 보기</button>`:''}</p></div>
-  <div class="hall kids"><table><thead><tr>${['새 반','번호','성명','생년월일','현재 반-번호'].map(x=>`<th scope="col">${x}</th>`).join('')}<th scope="col" class="mid">전출 예정</th><th scope="col">떨어뜨릴 학생</th>${sc?'<th scope="col" class="n">성적</th>':''}<th scope="col">비고</th></tr></thead>
-  <tbody>${L.map(s=>`<tr class="pick" tabindex="0" data-edit="${s.id}">${cell(s.cls?'2 - '+s.cls:'',!s.cls)}<td>${s.num||''}</td><td class="name">${h(s.name)}</td>${cell(s.birth,!/^\d{6}$/.test(s.birth))}${cell(now(s),!now(s))}<td class="mid"><label><input type="checkbox" data-out="${s.id}" ${s.out?'checked':''} ${ST.done?'disabled':''} aria-label="${h(s.name)} 전출 예정"></label></td><td class="wrap">${h(apart(s).map(x=>x.name).join(', '))}</td>${sc?`<td class="n">${s.score??''}</td>`:''}<td class="wrap">${h(s.memo)}</td></tr>`).join('')||'<tr><td colspan="9">찾는 학생이 없습니다. 찾는 말이나 고른 항목을 바꿔 보세요.</td></tr>'}</tbody></table></div></section></div>`;
+  <div class="roster"><aside><div class="seg by" role="group" aria-label="늘어놓는 순서">${[['new','새 반별'],['old','1학년 현재 반별']].map(([k,t])=>`<button data-by="${k}" aria-pressed="${by===k}">${t}</button>`).join('')}</div><div class="schools" role="group" aria-label="${old?'1학년 현재 반':'새 반'} 고르기">${side(S.length,0,'전체')}${(old?[...new Set(S.map(s=>s.pcls).filter(Boolean))].sort((a,b)=>a-b):rooms()).map(c=>side(S.filter(s=>home(s)===c).length,c,(old?'1 - ':'2 - ')+c)).join('')}</div></aside>
+  <section><div class="bar tools"><input id="find" value="${h(find)}" placeholder="이름 또는 1학년 현재 반-번호" aria-label="찾기"><div class="chips" role="group" aria-label="항목별로 보기">${K.map(([a,n,,c])=>`<button data-kind="${a}" aria-pressed="${kind===a}">${n} ${c}</button>`).join('')}</div></div>
+  <div class="hint"><p><b>전출 예정 표시가 맞는지 확인하세요.</b> ${ST.done?'편성을 확정해 고칠 수 없습니다.':'떨어뜨리거나 붙일 학생은 이름을 눌러 정합니다.'}${room||k||find.trim()?` <b role="status">${L.length}명</b>을 보고 있습니다. <button class="btn text" data-act="all">전체 보기</button>`:''}</p></div>
+  <div class="hall kids"><table><thead><tr>${(old?['1학년 현재 반','1학년 현재 번호','성명','생년월일','새 반','새 번호']:['새 반','새 번호','성명','생년월일','1학년 현재 반','1학년 현재 번호']).map(x=>`<th scope="col">${x}</th>`).join('')}<th scope="col" class="mid">전출 예정</th><th scope="col">떨어뜨릴 학생</th><th scope="col">붙일 학생</th>${sc?'<th scope="col" class="n">성적</th>':''}<th scope="col">비고</th></tr></thead>
+  <tbody>${L.map(s=>`<tr class="pick" tabindex="0" data-edit="${s.id}">${old?was(s):next(s)}<td class="name">${h(s.name)}</td>${cell(s.birth,!/^\d{6}$/.test(s.birth))}${old?next(s):was(s)}<td class="mid"><label><input type="checkbox" data-out="${s.id}" ${s.out?'checked':''} ${ST.done?'disabled':''} aria-label="${h(s.name)} 전출 예정"></label></td><td class="wrap">${h(apart(s).map(x=>x.name).join(', '))}</td><td class="wrap">${h(glued(s).map(x=>x.name).join(', '))}</td>${sc?`<td class="n">${s.score??''}</td>`:''}<td class="wrap">${h(s.memo)}</td></tr>`).join('')||'<tr><td colspan="11">찾는 학생이 없습니다. 찾는 말이나 고른 항목을 바꿔 보세요.</td></tr>'}</tbody></table></div></section></div>`;
 }
 function vWork(){
   const v=must(),w=bad.length-v,mk=movedKids().length;
-  return`<div class="verdict"><div><h2 class="${v?'badc':''}">${v?`고칠 곳이 ${v}건 있습니다`:'떨어뜨릴 학생이 모두 나뉘었습니다'}</h2><p class="sub">${ST.done?'편성을 확정했습니다. 학생을 옮기려면 3단계에서 확정을 푸세요.':`1차 편성에서 ${mk?`지금까지 ${mk}명을 옮겼습니다.`:'아직 아무도 옮기지 않았습니다.'}`}${v||w?` <button class="btn text" data-tab="check">${v?'고칠 곳 보기':`살펴볼 곳 ${w}건 보기`}</button>`:''}</p></div>
+  return`<div class="verdict"><div><h2 class="${v?'badc':''}">${v?`고칠 곳이 ${v}건 있습니다`:'고칠 곳이 없습니다'}</h2><p class="sub">${ST.done?'편성을 확정했습니다. 학생을 옮기려면 3단계에서 확정을 푸세요.':`1차 편성에서 ${mk?`지금까지 ${mk}명을 옮겼습니다.`:'아직 아무도 옮기지 않았습니다.'}`}${v||w?` <button class="btn text" data-tab="check">${v?'고칠 곳 보기':`살펴볼 곳 ${w}건 보기`}</button>`:''}</p></div>
   <div class="bar">${ST.done?'':`<button class="btn" data-act="pair">떨어뜨릴 학생 정하기</button><button class="btn" data-act="undo" ${undo.length?'':'disabled'}>되돌리기</button>`}<button class="btn main" data-step="post">확정·게시로</button></div></div>
-  <div class="bar tools"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['check',`점검 ${bad.length}건`],['stat','통계'],['log',`옮긴 학생 ${mk}명`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름 또는 현재 반-번호" aria-label="찾기">${find.trim()?`<span role="status">${ST.S.filter(hit).length}명 찾음</span>`:''}${mk?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>옮긴 ${mk}명만 보기</label>`:''}`:''}</div>
+  <div class="bar tools"><div class="seg" role="group" aria-label="보기">${[['board','반별 명단'],['check',`점검 ${bad.length}건`],['stat','통계'],['log',`옮긴 학생 ${mk}명`]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>${tab==='board'?`<input id="find" value="${h(find)}" placeholder="이름 또는 1학년 현재 반-번호" aria-label="찾기">${find.trim()?`<span role="status">${ST.S.filter(hit).length}명 찾음</span>`:''}${mk?`<label class="bar movedkey"><input type="checkbox" id="om" ${onlyMoved?'checked':''}>옮긴 ${mk}명만 보기</label>`:''}`:''}</div>
   ${{board:vBoard,check:vCheck,stat:vStat,log:vLog}[tab]()}`;
 }
 function vBoard(){
-  const ids=new Set(bad.filter(x=>x.level==='위반').flatMap(x=>x.ids)),soft=new Set(bad.filter(x=>x.level==='확인').flatMap(x=>x.ids)),C=rooms(),no=ST.S.filter(s=>!s.cls);
-  const tags=s=>(s.out?'<span class="tag ot">전출</span>':'')+(ids.has(s.id)?'<span class="tag vio">분리</span>':soft.has(s.id)?'<span class="tag">확인</span>':'')+(upMoved(s)&&s.cls1?`<span class="tag mvt">${s.cls1}반에서</span>`:'');
+  const V=bad.filter(x=>x.level==='위반'),ids=new Set(V.flatMap(x=>x.ids)),apartIds=new Set(V.filter(x=>x.rule!=='붙일 학생').flatMap(x=>x.ids)),soft=new Set(bad.filter(x=>x.level==='확인').flatMap(x=>x.ids)),C=rooms(),no=ST.S.filter(s=>!s.cls);
+  const tags=s=>(s.out?'<span class="tag ot">전출</span>':'')+(ids.has(s.id)?`<span class="tag vio">${apartIds.has(s.id)?'분리':'붙이기'}</span>`:soft.has(s.id)?'<span class="tag">확인</span>':'')+(upMoved(s)&&s.cls1?`<span class="tag mvt">${s.cls1}반에서</span>`:'');
   const kid=(s,i,L)=>`<button class="kid ${ids.has(s.id)?'bad':''} ${hit(s)||seen.has(s.id)?'hit':''} ${upMoved(s)?'moved':''} ${s.out?'out':''} ${s.out&&i&&!L[i-1].out?'firstout':''}" data-move="${s.id}" title="${h(s.name)}, 지금 ${nowLong(s)}${s.mate?`, ${h(s.mate)} 학생과 맞바꿈`:''}"><span class="no">${s.num}</span><span class="nm">${h(s.name)}</span><span class="an">${now(s)}</span>${tags(s)?`<span class="tags">${tags(s)}</span>`:''}</button>`;
   return`${no.length?`<div class="none"><b>반이 없는 학생 ${no.length}명</b><div class="chips">${no.map(s=>`<button data-move="${s.id}">${h(s.name)}</button>`).join('')}</div></div>`:''}
-  <div class="hint"><p>${ST.done?'번호가 고정되어 있습니다.':'<b>옮길 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다.'}</p><p class="sub">이름 옆 숫자는 현재 반-번호입니다. 굵은 선 아래는 전출 예정 학생입니다.</p></div>
+  <div class="hint"><p>${ST.done?'번호가 고정되어 있습니다.':'<b>옮길 학생의 이름을 누르세요.</b> 바꾸기 좋은 다른 반 학생을 추천합니다.'}</p><p class="sub">이름 옆 숫자는 1학년 현재 반-번호입니다. 굵은 선 아래는 전출 예정 학생입니다.</p></div>
   <div class="hall ${onlyMoved&&movedKids().length?'only':''}" style="--c:${C.length};--r:${Math.max(1,...C.map(c=>inRoom(c).length))}"><div class="signs">${C.map(c=>{const L=inRoom(c),o=L.filter(s=>s.out).length;return`<div class="sign"><span class="plate">2 - ${c}</span><small>${L.length}명${o?`, 전출 뒤 ${L.length-o}명`:''}</small></div>`;}).join('')}</div>
   <div class="board">${C.map(c=>`<section class="room" aria-label="${c}반">${inRoom(c).map(kid).join('')}</section>`).join('')}</div></div>`;
 }
 function vCheck(){
-  if(!bad.length)return'<p class="gap">같은 반에 있는 동명이인이나 떨어뜨릴 학생이 없습니다.</p>';
+  if(!bad.length)return'<p class="gap">떨어뜨릴 학생, 붙일 학생, 동명이인 모두 문제가 없습니다.</p>';
   return[['위반','고칠 곳','학생 이름을 누르면 바꿀 학생을 추천합니다.'],['확인','살펴볼 곳','그대로 두어도 되지만 한 번 확인하세요.']].map(([l,t,d])=>{const L=bad.filter(x=>x.level===l);return L.length?`<section class="issues ${l==='위반'?'must-fix':''}"><h3>${t} ${L.length}건</h3><p class="sub">${d}</p><ul>${L.map(x=>{const i=bad.indexOf(x);return`<li><b>${x.rule}</b><div><p>${h(x.text)}</p>${x.ids.length?`<div class="who">${x.ids.map(byId).map(s=>`<button class="btn" data-move="${s.id}">${s.cls?s.cls+'반 ':''}${h(s.name)} <span class="sub">${now(s)}</span></button>`).join('')}${x.twin&&!ST.done?`<button class="btn text" data-twin="${i}" data-v="yes">떨어뜨리기로 정함</button><button class="btn text" data-twin="${i}" data-v="no">그대로 둠</button>`:''}</div>`:''}</div>${x.ids.length?`<button class="btn text" data-see="${i}">명단에서 보기</button>`:''}</li>`;}).join('')}</ul></section>`:'';}).join('');
 }
 function statRows(){
@@ -72,9 +72,9 @@ function vStat(){
   const R=statRows(),row=(r,shade)=>`<tr><th scope="row">${r.t}</th>${r.a.map(x=>`<td class="n ${shade&&x?'s'+Math.min(4,Math.ceil(x/2)):''} ${x?'':'zero'}">${x}</td>`).join('')}<td class="n sum">${total(r)}</td></tr>`,part=(t,L,s)=>L.length?`<tbody><tr class="part"><th colspan="${ST.classes+2}" scope="rowgroup">${t}</th></tr>${L.map(r=>row(r,s)).join('')}</tbody>`:'';
   return`<div class="hall stat"><table><thead><tr><th>구분</th>${rooms().map(c=>`<th class="n"><span class="plate">2 - ${c}</span></th>`).join('')}<th class="n">합계</th></tr></thead>${part('인원',R.size)}${part('성적',R.score)}${part('현재 학급에서 온 인원',R.prev,true)}</table></div><p class="sub gap">파란색이 진할수록 같은 현재 학급에서 온 학생이 많습니다.</p>`;
 }
-const logRows=()=>movedKids().sort((a,b)=>a.cls1-b.cls1||ko(a.name,b.name)).map(s=>[s.name,nowLong(s),s.cls1?s.cls1+'반':'없음',s.cls+'반',s.mate,s.why]),LOGHEAD=['성명','현재 반 번호','1차 편성','최종','맞바꾼 학생','옮긴 뒤 풀린 문제'];
+const logRows=()=>movedKids().sort((a,b)=>a.cls1-b.cls1||ko(a.name,b.name)).map(s=>[s.name,nowLong(s),s.cls1?s.cls1+'반':'없음',s.cls+'반',s.mate,s.why]),LOGHEAD=['성명','1학년 현재 반 번호','1차 편성','최종','맞바꾼 학생','옮긴 뒤 풀린 문제'];
 function vLog(){const L=logRows();return L.length?`<div class="hall log"><table><thead><tr>${LOGHEAD.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${r.map((v,i)=>`<td${i===2||i===3?' class="fromto"':''}>${h(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="gap">1차 편성에서 옮긴 학생이 없습니다.</p>';}
-const notice=()=>`${ST.year}학년도 2학년 반 배정 조회 안내\n\n현재 1학년 학생의 ${ST.year}학년도 2학년 반을 아래 주소에서 확인할 수 있습니다.\n\n조회 주소: ${SITE}\n조회 기간: ○월 ○일 ○시 ~ ○월 ○일 ○시\n입력 내용: 현재 반, 번호, 이름, 생년월일 6자리\n\n5번 틀리면 30분 동안 조회할 수 없습니다. 조회가 되지 않으면 학교로 문의해 주세요.`;
+const notice=()=>`${ST.year}학년도 2학년 반 배정 조회 안내\n\n현재 1학년 학생의 ${ST.year}학년도 2학년 반을 아래 주소에서 확인할 수 있습니다.\n\n조회 주소: ${SITE}\n조회 기간: ○월 ○일 ○시 ~ ○월 ○일 ○시\n입력 내용: 1학년 현재 반과 번호, 이름, 생년월일 6자리\n\n5번 틀리면 30분 동안 조회할 수 없습니다. 조회가 되지 않으면 학교로 문의해 주세요.`;
 function vPost(){
   const v=must(),off=ST.done?'':'disabled',li=(t,b,o)=>`<li class="${o&&!ST.done?'off':''}"><div class="rung"><h3>${t}</h3></div>${b}</li>`;
   return`<div class="post"><h2>${ST.done?'편성을 확정했습니다':'편성을 확정하고 게시를 준비하세요'}</h2><p class="sub lead">위에서부터 차례로 하면 됩니다.</p><ol class="ladder">
@@ -110,12 +110,12 @@ function importDlg(){
 
 /* --- 학생 찾아 고르기 --- */
 function finder(box,skip,on){
-  box.innerHTML='<input placeholder="이름 또는 현재 반-번호" aria-label="학생 찾기" autocomplete="off"><div class="found" aria-live="polite"></div>';const q=box.querySelector('input'),f=box.querySelector('.found'),get=()=>q.value.trim()?ST.S.filter(s=>!skip().includes(s)&&match(s,q.value)):[];
+  box.innerHTML='<input placeholder="이름 또는 1학년 현재 반-번호" aria-label="학생 찾기" autocomplete="off"><div class="found" aria-live="polite"></div>';const q=box.querySelector('input'),f=box.querySelector('.found'),get=()=>q.value.trim()?ST.S.filter(s=>!skip().includes(s)&&match(s,q.value)):[];
   const show=()=>{const L=get();f.innerHTML=q.value.trim()?L.slice(0,6).map(s=>`<button type="button" data-add="${s.id}"><b>${h(s.name)}</b> ${nowLong(s)} <span class="sub">새 ${s.cls||'?'}반${s.out?', 전출 예정':''}</span></button>`).join('')+(L.length?L.length>6?`<p class="sub">외 ${L.length-6}명. 이름을 더 입력하세요.</p>`:'':'<p class="sub">찾는 학생이 없습니다.</p>'):'';};
   const add=s=>{q.value='';show();on(s);q.focus();};q.oninput=show;q.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();if(e.isComposing)return;const L=get();if(L.length===1)add(L[0]);};
   f.onclick=e=>{const b=e.target.closest('[data-add]');if(b)add(byId(b.dataset.add));};return q;
 }
-const got=s=>`<button type="button" class="got" data-drop="${s.id}" aria-label="${h(s.name)} 빼기"><b>${h(s.name)}</b> ${now(s)} <span aria-hidden="true">×</span></button>`;
+const got=s=>`<button type="button" class="got" data-drop="${s.id}" aria-label="${h(s.name)} 빼기"><b>${h(s.name)}</b> ${now(s)}${s.cls?`, 새 ${s.cls}반`:''} <span aria-hidden="true">×</span></button>`;
 /* 여러 명을 한꺼번에 골라 서로 다른 반으로 */
 function pairDlg(){
   let L=[];
@@ -124,31 +124,44 @@ function pairDlg(){
     const q=finder($('#fd'),()=>L,s=>{L.push(s);d.querySelector('.err').textContent='';show();});show();q.focus();$('#no').onclick=shut;
     d.querySelector('form').onclick=e=>{const b=e.target.closest('[data-drop],[data-cut]');if(!b)return;if(b.dataset.cut){snap();ST.pairs=ST.pairs.filter((_,i)=>i!==+b.dataset.cut);touch();render();}else L=L.filter(s=>s.id!==b.dataset.drop);show();};
     d.querySelector('form').onsubmit=e=>{e.preventDefault();if(L.length<2){d.querySelector('.err').textContent=q.value.trim()?'아래 목록에서 학생을 눌러 고르세요.':'학생을 2명 이상 고르세요.';return;}
-      snap();L.forEach((a,i)=>L.slice(i+1).forEach(b=>addPair(a.id,b.id)));touch();shut();render();const same=L.some((a,i)=>L.slice(i+1).some(b=>a.cls===b.cls));toast(same?'같은 반인 학생이 있습니다. 점검에서 옮기세요':'저장했습니다. 지금 모두 다른 반입니다');};});
+      const old=[...ST.pairs];snap();L.forEach((a,i)=>L.slice(i+1).forEach(b=>addPair(a.id,b.id)));const c=pairClash(ST.pairs,ST.tog);if(c){d.querySelector('.err').textContent=clashText(c);ST.pairs=old;undo.pop();return;}touch();shut();render();const same=L.some((a,i)=>L.slice(i+1).some(b=>a.cls===b.cls));toast(same?'같은 반인 학생이 있습니다. 점검에서 옮기세요':'저장했습니다. 지금 모두 다른 반입니다');};});
 }
-const addPair=(a,b)=>{if(!ST.pairs.some(p=>pairKey(...p)===pairKey(a,b)))ST.pairs.push([a,b]);};
+const addPair=(a,b,k='pairs')=>{if(!ST[k].some(p=>pairKey(...p)===pairKey(a,b)))ST[k].push([a,b]);};
+const clashText=p=>`${byId(p[0]).name}, ${byId(p[1]).name} 학생은 떨어뜨리기로 했는데, 붙일 학생을 따라가면 같은 반이 됩니다. 둘 중 하나를 빼세요.`;
+/* 한 학생의 떨어뜨릴 학생(pairs)·붙일 학생(tog) 칸. now에 고른 학생을 담고 바뀔 때마다 알린다 */
+const LINK=[['pairs','떨어뜨릴 학생','같은 반이 되면 안 되는 학생'],['tog','붙일 학생','꼭 같은 반이 되어야 하는 학생']];
+const linkBoxes=()=>LINK.map(([k,t,d])=>`<div class="opt" data-link="${k}"><div><b>${t}</b><span class="sub">${d}</span></div><div><div class="chosen"></div><div class="fd"></div></div></div>`).join('');
+function linkers(d,s,now,on=()=>{}){
+  return LINK.map(([k,t])=>{const box=d.querySelector(`[data-link=${k}]`),c=box.querySelector('.chosen'),show=()=>c.innerHTML=now[k].map(got).join('');
+    const q=finder(box.querySelector('.fd'),()=>[s,...now.pairs,...now.tog],x=>{now[k].push(x);show();on(k);});q.setAttribute('aria-label',t+' 찾기');show();
+    c.onclick=e=>{const b=e.target.closest('[data-drop]');if(b){now[k]=now[k].filter(x=>x.id!==b.dataset.drop);show();on(k);}};return q;});
+}
+const setLinks=(s,now)=>{for(const[k]of LINK){ST[k]=ST[k].filter(p=>!p.includes(s.id));now[k].forEach(x=>addPair(s.id,x.id,k));}};
+// 미리 넣어 보고 서로 어긋나면 원래대로 돌린다
+function tryLinks(s,now){const old=[ST.pairs,ST.tog];setLinks(s,now);const c=pairClash(ST.pairs,ST.tog);if(!c)return'';const m=clashText(c);[ST.pairs,ST.tog]=old;return m;}
 function editDlg(s){
-  let L=apart(s);
-  dialog(`<h2>${h(s.name)} 학생 정보</h2><p class="sub">1차 편성 ${s.cls1?s.cls1+'반':'없음'}${s.cls&&upMoved(s)?`, 지금은 ${s.cls}반`:''}</p><div class="who4 gap">${[['name','성명'],['birth','생년월일 6자리'],['pcls','현재 반'],['pnum','현재 번호']].map(([k,t])=>`<label class="field">${t}<input data-f="${k}" value="${h(s[k]||'')}" autocomplete="off"></label>`).join('')}</div>
+  const now2={pairs:apart(s),tog:glued(s)};
+  dialog(`<h2>${h(s.name)} 학생 정보</h2><p class="sub">1차 편성 ${s.cls1?s.cls1+'반':'없음'}${s.cls&&upMoved(s)?`, 지금은 ${s.cls}반`:''}</p><div class="who4 gap">${[['name','성명'],['birth','생년월일 6자리'],['pcls','1학년 현재 반'],['pnum','1학년 현재 번호']].map(([k,t])=>`<label class="field">${t}<input data-f="${k}" value="${h(s[k]||'')}" autocomplete="off"></label>`).join('')}</div>
   <div class="opts gap"><div class="opt"><div><b>전출 예정</b><span class="sub">반의 마지막 번호로 갑니다.</span></div><div><label class="chk"><input type="checkbox" id="fo" ${s.out?'checked':''}><span>전출할 예정입니다</span></label></div></div>
-  <div class="opt"><div><b>떨어뜨릴 학생</b><span class="sub">같은 반이 되면 안 되는 학생을 고르세요.</span></div><div><div class="chosen"></div><div id="fd"></div></div></div>
+  ${linkBoxes()}
   <div class="opt"><div><b>비고</b></div><div><input data-f="memo" value="${h(s.memo)}" aria-label="비고" autocomplete="off"></div></div></div><p class="err" role="alert"></p>
   <div class="foot"><button class="btn" type="button" id="no">취소</button><button class="btn main" type="submit">저장</button></div>`,d=>{
-    d.classList.add('edit');$('#no').onclick=shut;const show=()=>d.querySelector('.chosen').innerHTML=L.map(got).join(''),q=finder($('#fd'),()=>[s,...L],x=>{L.push(x);show();});show();
-    d.querySelector('.chosen').onclick=e=>{const b=e.target.closest('[data-drop]');if(b){L=L.filter(x=>x.id!==b.dataset.drop);show();}};
+    d.classList.add('edit');$('#no').onclick=shut;const Q=linkers(d,s,now2);
     d.querySelector('form').onsubmit=e=>{e.preventDefault();const g=k=>d.querySelector(`[data-f="${k}"]`).value.normalize('NFC').trim(),b=cleanBirth(g('birth')),name=g('name').replace(/\s+/g,''),pcls=intOf(g('pcls')),pnum=intOf(g('pnum')),twice=pcls&&pnum&&ST.S.find(x=>x!==s&&x.pcls===pcls&&x.pnum===pnum);
-      const m=!name?'성명을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 130305':twice?`현재 ${pcls}반 ${pnum}번은 ${twice.name} 학생입니다.`:q.value.trim()?'떨어뜨릴 학생 칸에 적은 이름을 목록에서 눌러 고르거나 지우세요.':'';if(m){d.querySelector('.err').textContent=m;return;}
-      undo=[];Object.assign(s,{name,birth:b.v,pcls,pnum,memo:g('memo'),out:$('#fo').checked});ST.pairs=ST.pairs.filter(p=>!p.includes(s.id));L.forEach(x=>addPair(s.id,x.id));upNumber(ST.S);touch();shut();render();toast(`${s.name} 학생 정보를 저장했습니다`);
+      const m=!name?'성명을 입력하세요.':b.bad?'생년월일을 6자리로 입력하세요. 예: 130305':twice?`현재 ${pcls}반 ${pnum}번은 ${twice.name} 학생입니다.`:Q.some(q=>q.value.trim())?'찾는 칸에 적은 이름을 목록에서 눌러 고르거나 지우세요.':tryLinks(s,now2);if(m){d.querySelector('.err').textContent=m;return;}
+      undo=[];Object.assign(s,{name,birth:b.v,pcls,pnum,memo:g('memo'),out:$('#fo').checked});upNumber(ST.S);touch();shut();render();toast(`${s.name} 학생 정보를 저장했습니다`);
       const r=document.querySelector(`tr[data-edit="${s.id}"]`);if(r){r.classList.add('saved');r.scrollIntoView({block:'nearest'});r.focus({preventScroll:true});}};});
 }
 function moveDlg(s){
-  const all=upCandidates(ST,s),kid=(x,l='')=>`<div class="who"><b>${h(x.name)}</b><span>${nowLong(x)}</span>${x.score!=null?`<span class="sub">성적 ${x.score}</span>`:''}${x.out?'<span class="tag ot">전출 예정</span>':''}${l}</div>`,ap=apart(s);
-  dialog(`<div class="mv"><div class="me"><p class="sub">옮길 학생</p><span class="plate">${s.cls?'2 - '+s.cls:'반 없음'}</span>${kid(s)}${s.cls&&upMoved(s)?`<p class="movedline">1차 편성 ${s.cls1?s.cls1+'반':'없음'}${s.mate?`, ${h(s.mate)} 학생과 맞바꿈`:''}</p>`:''}${ap.length?`<p class="gap sub">떨어뜨릴 학생: ${ap.map(x=>`${h(x.name)}(${x.cls}반)`).join(', ')}</p>`:''}<button class="btn text" type="button" id="info">학생 정보 수정</button></div>
+  const all=upCandidates(ST,s),kid=(x,l='')=>`<div class="who"><b>${h(x.name)}</b><span>${nowLong(x)}</span>${x.score!=null?`<span class="sub">성적 ${x.score}</span>`:''}${x.out?'<span class="tag ot">전출 예정</span>':''}${l}</div>`,now2={pairs:apart(s),tog:glued(s)};
+  dialog(`<div class="mv"><div class="me"><p class="sub">옮길 학생</p><span class="plate">${s.cls?'2 - '+s.cls:'반 없음'}</span>${kid(s)}${s.cls&&upMoved(s)?`<p class="movedline">1차 편성 ${s.cls1?s.cls1+'반':'없음'}${s.mate?`, ${h(s.mate)} 학생과 맞바꿈`:''}</p>`:''}<div class="links">${linkBoxes()}<p class="err" role="alert"></p></div><button class="btn text" type="button" id="info">학생 정보 수정</button></div>
   <div class="to"><h2>${s.cls?'누구와 바꿀까요?':'어느 반에 넣을까요?'}</h2><div class="chips gap" role="group" aria-label="반 고르기"><button type="button" data-c="0">추천</button>${rooms().filter(c=>c!==s.cls).map(c=>`<button type="button" data-c="${c}">${c}반${s.cls1===c?' (1차)':''}</button>`).join('')}</div><ul class="cands" id="cands"></ul></div></div><div class="foot"><button class="btn" type="button" id="no">닫기</button></div>`,d=>{
     d.classList.add('wide');$('#no').onclick=shut;$('#info').onclick=()=>editDlg(s);
+    // 고르는 즉시 저장하고 추천을 새로 계산한다
+    linkers(d,s,now2,k=>{snap();const m=tryLinks(s,now2);if(m)undo.pop();else touch();render();moveDlg(s);$('#dlg .err').textContent=m;$(`#dlg [data-link=${k}] input`).focus();});
     const show=c=>{d.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===c));
       const L=c?all.filter(x=>x.c===c).sort((a,b)=>!!a.t-!!b.t||a.score-b.score):rooms().map(k=>all.find(x=>x.c===k&&(x.t||!s.cls))).filter(Boolean).sort((a,b)=>a.score-b.score||a.c-b.c);
-      $('#cands').innerHTML=L.map(x=>{const good=[...(x.solved.length?[`문제 ${x.solved.length}건 해결`]:[]),...(x.made.length?[]:['새로 생기는 문제 없음']),...(x.diff!=null?[`성적 차이 ${Math.round(x.diff*10)/10}`]:[]),...(x.t&&x.t.pcls===s.pcls?['같은 현재 학급']:[])];
+      $('#cands').innerHTML=L.map(x=>{const good=[...(x.solved.length?[`${[...new Set([...x.solved].sort((a,b)=>b.ids.includes(s.id)-a.ids.includes(s.id)).map(m=>m.rule))].join(', ')} 문제 해결`]:[]),...(x.made.length?[]:['새로 생기는 문제 없음']),...(x.diff!=null?[`성적 차이 ${Math.round(x.diff*10)/10}`]:[]),...(x.t&&x.t.pcls===s.pcls?['같은 현재 학급']:[])];
         return`<li><span class="plate">2 - ${x.c}</span>${x.t?kid(x.t,upMoved(x.t)?'<span class="tag mvt">이미 옮긴 학생</span>':''):`<div class="who"><b>${s.cls?'혼자 옮기기':'이 반에 넣기'}</b></div>`}<button class="btn ${x.v?'':'main'}" type="button" data-k="${all.indexOf(x)}">${x.t?'맞바꾸기':'옮기기'}</button><p>${good.length?`<span class="good">${good.join(', ')}</span>`:''}${x.t&&x.t.out!==s.out?'<span>전출 여부가 달라 전출 뒤 인원이 바뀝니다.</span>':''}${x.made.map(m=>`<span class="${m.level==='위반'?'badc':''}">${m.level==='위반'?'고칠 곳 생김':'확인'}: ${h(m.text)}</span>`).join('')}</p></li>`;}).join('');$('#cands').scrollTop=0;};
     d.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b)show(+b.dataset.c);};
     $('#cands').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const{c,t,solved}=all[+b.dataset.k],from=s.cls;snap();upMove(ST,s,c,t,[...new Set(solved.map(x=>x.rule))].join(', '));touch();seen=new Set([s.id,...(t?[t.id]:[])]);shut();render();toast(t?`${s.name}(${c}반)과 ${t.name}(${from}반) 학생을 맞바꿨습니다`:`${s.name} 학생을 ${c}반에 넣었습니다`);};
@@ -156,14 +169,14 @@ function moveDlg(s){
 }
 
 /* --- 내보내기 --- */
-const file=n=>`${ST.sample?'가상_':''}${ST.year}_2학년_${n}`,ALLHEAD=['반','번호','성명','생년월일','현재 반','현재 번호','1차 반','1차 번호','전출 예정','떨어뜨릴 학생','성적','비고'];
-const allRows=()=>rooms().flatMap(inRoom).map(s=>[s.cls,s.num,s.name,s.birth,s.pcls||'',s.pnum||'',s.cls1||'',s.num1||'',yn(s.out),apart(s).map(x=>x.name).join(', '),s.score??'',s.memo]);
+const file=n=>`${ST.sample?'가상_':''}${ST.year}_2학년_${n}`,ALLHEAD=['반','번호','성명','생년월일','1학년 현재 반','1학년 현재 번호','1차 반','1차 번호','전출 예정','떨어뜨릴 학생','붙일 학생','성적','비고'];
+const allRows=()=>rooms().flatMap(inRoom).map(s=>[s.cls,s.num,s.name,s.birth,s.pcls||'',s.pnum||'',s.cls1||'',s.num1||'',yn(s.out),apart(s).map(x=>x.name).join(', '),glued(s).map(x=>x.name).join(', '),s.score??'',s.memo]);
 const roomRows=c=>inRoom(c).map(s=>[s.num,s.name,s.pcls||'',s.pnum||'',s.out?'전출 예정':'']);
-function resultBook(){const R=statRows();return writeXlsx([{name:'전체',rows:[ALLHEAD,...allRows()],widths:[6,6,11,11,9,10,8,9,10,20,9,20]},...rooms().map(c=>({name:c+'반',title:true,rows:[[`${ST.year}학년도 2학년 ${c}반 명렬표`],['번호','성명','현재 반','현재 번호','비고'],...roomRows(c).map(r=>r.map(v=>v===''?' ':v))],widths:[7,13,9,11,16]})),
+function resultBook(){const R=statRows();return writeXlsx([{name:'전체',rows:[ALLHEAD,...allRows()],widths:[6,6,11,11,15,16,8,9,10,20,20,9,20]},...rooms().map(c=>({name:c+'반',title:true,rows:[[`${ST.year}학년도 2학년 ${c}반 명렬표`],['번호','성명','1학년 현재 반','1학년 현재 번호','비고'],...roomRows(c).map(r=>r.map(v=>v===''?' ':v))],widths:[7,13,15,16,16]})),
   {name:'옮긴 학생',rows:[LOGHEAD,...logRows()],widths:[11,18,10,8,13,34]},{name:'통계',rows:[['구분',...rooms().map(c=>c+'반'),'합계'],...[...R.size,...R.score,...R.prev].map(r=>[r.t,...r.a,total(r)])],widths:[20]}]);}
 function printHtml(){
   const tr=(r,t='td')=>`<tr>${r.map(v=>`<${t}>${h(v)}</${t}>`).join('')}</tr>`;
-  return rooms().map(c=>{const L=inRoom(c),P=[...new Set(L.map(s=>s.pcls))].sort((a,b)=>a-b);return`<section><h2>${ST.year}학년도 2학년 ${c}반 명렬표</h2><div class="pair"><table class="names"><thead>${tr(['번호','성명','현재 반','현재 번호','비고'],'th')}</thead><tbody>${roomRows(c).map(r=>tr(r)).join('')}</tbody></table><table class="sums"><thead>${tr(['현재 학급','인원수'],'th')}</thead><tbody>${P.map(p=>tr([p?`1학년 ${p}반`:'모름',L.filter(s=>s.pcls===p).length])).join('')}${tr(['합계',L.length])}${tr(['전출 예정',L.filter(s=>s.out).length])}</tbody></table></div></section>`;}).join('');
+  return rooms().map(c=>{const L=inRoom(c),P=[...new Set(L.map(s=>s.pcls))].sort((a,b)=>a-b);return`<section><h2>${ST.year}학년도 2학년 ${c}반 명렬표</h2><div class="pair"><table class="names"><thead>${tr(['번호','성명','1학년 현재 반','1학년 현재 번호','비고'],'th')}</thead><tbody>${roomRows(c).map(r=>tr(r)).join('')}</tbody></table><table class="sums"><thead>${tr(['현재 학급','인원수'],'th')}</thead><tbody>${P.map(p=>tr([p?`1학년 ${p}반`:'모름',L.filter(s=>s.pcls===p).length])).join('')}${tr(['합계',L.length])}${tr(['전출 예정',L.filter(s=>s.out).length])}</tbody></table></div></section>`;}).join('');
 }
 const LOOKHEAD=['학번','이름','생년월일','반','번호','현재 반 번호'];
 const lookupRows=()=>[LOOKHEAD,...rooms().flatMap(inRoom).filter(s=>ST.outToo||!s.out).map(s=>[hakbun(s),s.name,s.birth,s.cls,s.num,nowLong(s)])];
@@ -174,19 +187,19 @@ const leave=async t=>{if(!dirty)return true;const v=await new Promise(r=>dialog(
 const ACT={
   pick:async()=>{if(await leave('다른 파일을 불러올까요?'))$('#file').click();},template:()=>download(writeXlsx([{name:'1차 편성',rows:[[...UPHEAD.filter(x=>x!=='성별'),'성적']],widths:[6,7,12,12,9,10,18,9]}]),'2학년_1차편성_양식.xlsx',XL),
   sample:()=>{ST=Object.assign(fresh(),upSample(),{sample:true});undo=[];reset();render();},all:()=>{reset();render();},pair:pairDlg,fix:()=>{step='work';tab='check';render();scrollTo(0,0);},
-  undo:()=>{const u=undo.pop();if(!u)return;const[S,p,n]=JSON.parse(u);S.forEach(([i,cls,num,mate,why])=>{const s=byId(i);if(s)Object.assign(s,{cls,num,mate,why});});ST.pairs=p;ST.notTwin=n;seen.clear();touch();render();},
+  undo:()=>{const u=undo.pop();if(!u)return;const[S,p,n,g]=JSON.parse(u);S.forEach(([i,cls,num,mate,why])=>{const s=byId(i);if(s)Object.assign(s,{cls,num,mate,why});});ST.pairs=p;ST.notTwin=n;ST.tog=g;seen.clear();touch();render();},
   confirm:async()=>{const v=must();if(ST.S.some(s=>!s.cls)){toast('반이 없는 학생을 먼저 넣으세요');ACT.fix();return;}if(await ask('편성을 확정할까요?',`${v?`<b class="badc">아직 고칠 곳이 ${v}건 있습니다.</b> `:''}반과 번호가 고정됩니다. 발표하기 전이라면 확정을 풀고 다시 고칠 수 있습니다.`,'편성 확정')){upNumber(ST.S);ST.done=true;undo=[];touch();render();toast('편성을 확정했습니다');}},
   open:async()=>{if(await ask('확정을 풀까요?','학생을 옮기거나 전출 표시를 바꾸면 번호가 다시 매겨져, 이미 발표한 번호와 달라질 수 있습니다.','확정 풀기')){ST.done=false;touch();render();}},
   print:()=>{$('#print').innerHTML=printHtml();window.print();},
   excel:async()=>{if(await ask('엑셀로 저장할까요?','엑셀 파일에는 암호가 걸리지 않습니다. 학교 업무용 컴퓨터에만 보관하세요.','엑셀로 저장'))download(resultBook(),file('반편성결과.xlsx'),XL);},
   table:b=>{const w=lookupWhy();if(w.length){dialog(`<h2>조회용 표를 만들 수 없습니다</h2><p class="gap">확정을 풀고 학생 확인에서 고친 뒤 다시 누르세요.</p><ul class="notes">${w.map(x=>`<li>${h(x)}</li>`).join('')}</ul><div class="foot"><button class="btn main">확인</button></div>`);return;}const R=lookupRows();copy(R.map(r=>r.map(clean).join('\t')).join('\n'),b,`${R.length-1}명 복사됨`);},
   notice:b=>copy(notice(),b,'복사됨'),save,load:async()=>{if(await leave('저장한 작업을 불러올까요?'))$('#work').click();},
-  home:async()=>{if(!await leave('처음 화면으로 돌아갈까요?'))return;ST=fresh();undo=[];dirty=false;reset();step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);}
+  home:async()=>{if(!await leave('처음 화면으로 돌아갈까요?'))return;ST=fresh();undo=[];dirty=false;reset();by='new';step='list';tab='board';$('#print').innerHTML=$('#dlg').innerHTML='';render();scrollTo(0,0);}
 };
-document.addEventListener('click',e=>{if(e.target.closest('td label'))return;const b=e.target.closest('main [data-act],header [data-act],[data-step],[data-tab],[data-see],[data-room],[data-kind],[data-edit],[data-move],[data-twin]');if(!b||b.disabled)return;const d=b.dataset;
+document.addEventListener('click',e=>{if(e.target.closest('td label'))return;const b=e.target.closest('main [data-act],header [data-act],[data-step],[data-tab],[data-see],[data-room],[data-by],[data-kind],[data-edit],[data-move],[data-twin]');if(!b||b.disabled)return;const d=b.dataset;
   if(d.act)ACT[d.act](b);else if(d.step){step=d.step;reset();render();scrollTo(0,0);}else if(d.tab){tab=d.tab;seen.clear();render();}
   else if(d.see){seen=new Set(bad[+d.see].ids);find='';onlyMoved=false;tab='board';render();$('.kid.hit')?.scrollIntoView({block:'center'});}
-  else if(d.room){room=+d.room;render();}else if(d.kind){kind=kind===d.kind?'':d.kind;render();}
+  else if(d.by){if(by!==d.by){by=d.by;room=0;shown='';render();}$(`[data-by=${by}]`).focus();}else if(d.room){room=+d.room;render();}else if(d.kind){kind=kind===d.kind?'':d.kind;render();}
   else if(d.twin){const x=bad[+d.twin];snap();if(d.v==='yes')addPair(...x.twin);else ST.notTwin.push(pairKey(...x.twin));touch();render();}
   else if(d.edit){if(ST.done)toast('확정한 편성입니다. 고치려면 3단계에서 확정을 푸세요');else editDlg(byId(d.edit));}
   else if(ST.done)toast('확정한 편성입니다. 옮기려면 3단계에서 확정을 푸세요');else moveDlg(byId(d.move));});
