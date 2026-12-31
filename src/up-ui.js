@@ -1,6 +1,7 @@
 /* ===== 2학년 진급 반편성 화면 ===== */
 const SITE='https://y07e.github.io/class-assignment/grade2/lookup/';
-const fresh=()=>({kind:'up',year:2027,school:'양산여자중학교',S:[],classes:8,pairs:[],tog:[],notTwin:[],done:false,sample:false,outToo:true,keep:false});
+const KIND='up'; // 작업 파일이 어느 프로그램 것인지 나타내는 표시
+const fresh=()=>({kind:KIND,year:2027,school:'양산여자중학교',S:[],classes:8,pairs:[],tog:[],notTwin:[],done:false,sample:false,outToo:true,keep:false});
 let ST=fresh(),step='list',tab='board',undo=[],dirty=false,find='',room=0,by='new',kind='',seen=new Set(),bad=[],onlyMoved=false,pend=null;
 const tip=()=>{},touch=()=>{dirty=true;},rooms=()=>Array.from({length:ST.classes},(_,i)=>i+1),inRoom=c=>ST.S.filter(s=>s.cls===c).sort((a,b)=>a.num-b.num),byId=i=>ST.S.find(s=>s.id===i);
 const now=s=>s.pcls&&s.pnum?`${s.pcls}-${s.pnum}`:'',nowLong=s=>s.pcls?`1학년 ${s.pcls}반${s.pnum?` ${s.pnum}번`:''}`:'현재 반 모름';
@@ -248,8 +249,8 @@ function refind(t){hold=null;find=t.value;seen.clear();const p=t.selectionStart;
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='om'){onlyMoved=t.checked;render();}else if(t.name==='keep'){ST.keep=!!t.value;upNumber(ST.S,ST.keep);touch();render();$('[name=keep]:checked').focus();}else if(t.id==='ot'){ST.outToo=t.checked;touch();render();}
   else if(t.dataset.out){const s=byId(t.dataset.out);hold=[...document.querySelectorAll('.kids tr[data-edit]')].map(x=>x.dataset.edit);setOut(s,t.checked);undo=[];upNumber(ST.S,ST.keep);touch();render();document.querySelector(`[data-out="${s.id}"]`)?.focus({preventScroll:true});toast(`${s.name} 학생을 ${s.out?`전출 예정으로 표시했습니다. 2학년 번호 ${s.num}번`:`계속 다니는 학생으로 바꿨습니다. 2학년 번호 ${s.num}번`}`);}});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f);};
-// 신입생용 작업 파일과 섞이지 않게 표시를 다르게 둔다
-async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);if(w.kind!=='up')throw Error('신입생 반 편성에서 저장한 파일입니다. 신입생용 프로그램에서 여세요.');w.S=w.S.map(upKid);ST=Object.assign(fresh(),w);undo=[];dirty=false;reset();step='work';tab='board';render();toast('작업을 불러왔습니다');}catch(x){fail('작업을 불러오지 못했습니다',x.message);}}
+// 다른 학년의 작업 파일과 섞이지 않게 표시를 다르게 둔다
+async function openWork(f){const pw=await askPw('작업 불러오기','저장할 때 정한 비밀번호를 입력하세요.','불러오기');if(!pw)return;try{const w=await decryptWork(await f.text(),pw);if(w.kind!==KIND){/* 빌드가 학년을 올려 쓰므로 이 두 문구는 나눠 적는다 */const p={up:'진급하는 2'+'학년',up3:'진급하는 3'+'학년'}[w.kind]||'신입생';throw Error(`${p} 반 편성에서 저장한 파일입니다. ${p}용 프로그램에서 여세요.`);}w.S=w.S.map(upKid);ST=Object.assign(fresh(),w);undo=[];dirty=false;reset();step='work';tab='board';render();toast('작업을 불러왔습니다');}catch(x){fail('작업을 불러오지 못했습니다',x.message);}}
 $('#births').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openBirths(f);};
 $('#work').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openWork(f);};
 addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('over');});addEventListener('dragleave',()=>$('#drop')?.classList.remove('over'));

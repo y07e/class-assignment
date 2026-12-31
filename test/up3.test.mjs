@@ -1,0 +1,21 @@
+// 3학년 진급 반편성 시험 (모두 가상 학생): 빌드한 grade3/ 파일을 그대로 시험한다
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+const page=n=>readFileSync(new URL('../grade3/'+n,import.meta.url),'utf8'),app=page('index.html'),look=page('lookup/index.html'),guide=page('guide/index.html');
+const code=app.slice(app.indexOf('/* ===== 3학년 진급 반편성: 1차'),app.indexOf('const $=')),f=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
+const M=new Function(f('core.js')+f('io.js')+code+'return{upSample,upSampleRows,upSheets,upRows,upNumber,hakbun,setOut,birthRows,birthMatch,upKid}')();
+const load=(rows,name='Sheet1')=>{const{L,byRoom}=M.upSheets([{name,rows}]);return M.upRows(byRoom||[L[0]],L[0].det);};
+test('현재 2학년 3반 5번은 20305',()=>{assert.equal(M.hakbun({pcls:3,pnum:5}),'20305');});
+test('화면에 다른 학년 문구가 남지 않는다',()=>{for(const t of[app,look,guide])assert.ok(!/1학년|grade2|>2 - |'2 - '\+/.test(t));assert.ok(!/배정번호|초등학교/.test(look+guide));assert.match(app,/grade3\/lookup\//);assert.match(app,/KIND='up3'/);assert.match(look,/3 - <span/);assert.match(look,/학생은 3학년/);});
+test('가상 명단을 그대로 읽는다',()=>{const w=M.upSample(),r=load(M.upSampleRows(w).map(x=>x.map(String)));assert.equal(r.S.length,236);assert.deepEqual(r.notes,[]);assert.ok(r.S.every(s=>s.birth.startsWith('12')));});
+test('나이스 반편성내역: 2학년에서 3학년으로',()=>{const r=load([['반편성내역[이전반기준]'],['학년','반','번호','성명','성별','진급학적','','','','특이사항'],['','','','','','학년','반','번호','기준성적'],['2학년','1','2','나가짜','여','3학년','4','1','752.18'],['2학년','2','5','마가짜','여','3학년','1','3','700','전출예정']]);
+  assert.deepEqual(r.S.map(s=>[s.name,s.pcls,s.pnum,s.cls,s.num1,s.out]),[['나가짜',1,2,4,1,false],['마가짜',2,5,1,3,true]]);assert.deepEqual(r.S.map(s=>s.memo),['','전출예정']);});
+test('제목이 2학년 현재 반, 3학년 진급반이거나 시트가 3-1, 3-2로 나뉘어도 읽는다',()=>{const r=load([['3학년 진급반','3학년 번호','성명','생년월일','2학년 현재 반','2학년 현재 번호'],['2','1','김가짜','120102','3','5']]);assert.deepEqual(r.S.map(s=>[s.cls,s.num1,s.pcls,s.pnum]),[[2,1,3,5]]);
+  const H=['번호','성명','현재 반','현재 번호'],{L,byRoom}=M.upSheets([{name:'3-1',rows:[H,['1','가가짜','4','2']]},{name:'3-2',rows:[H,['1','나가짜','5','3']]}]);assert.deepEqual(M.upRows(byRoom,L[0].det).S.map(s=>[s.cls,s.pcls,s.pnum]),[[1,4,2],[2,5,3]]);});
+test('전출 예정 비고에 학교 이름을 넣지 않는다',()=>{const s=M.upKid({});M.setOut(s,true);assert.equal(s.memo,'전출 예정');M.setOut(s,false);assert.equal(s.memo,'');});
+test('2학년 명렬표로 생년월일을 채운다',()=>{const S=[M.upKid({name:'가가짜',pcls:3,pnum:1}),M.upKid({name:'가가짜',pcls:4,pnum:1})],H=['번호','성명','생년월일'],R=M.birthRows([{name:'2-3',rows:[H,['1','가가짜','120301']]},{name:'2학년 4반',rows:[H,['1','가가짜','120401']]}]).R;assert.deepEqual(M.birthMatch(S,R).fill.map(([s,b])=>s.pcls+' '+b),['3 120301','4 120401']);});
+test('구글 코드가 학번으로 조회되고 틀리면 막힌다',async()=>{const t=guide,src=JSON.parse(/const CODE=(".*");\n/.exec(t)[1]),{createHash}=await import('node:crypto'),props={};
+  const sheet=v=>({getLastRow:()=>v.length,getRange:(r,c,n,m)=>({getDisplayValues:()=>v.slice(r-1,r-1+n).map(x=>Array.from({length:m},(_,i)=>String(x[c-1+i]??'')))})}),day=k=>new Date(Date.now()+k*864e5).toISOString().slice(0,10)+' 10:00';
+  const S={명단:sheet([['h'],['20305','박하윤','120512','5','9','2학년 3반 5번']]),설정:sheet([['학교','양산여자중학교'],['학년도','2027'],['조회 시작',day(-2)],['조회 마감',day(2)]])};
+  const g={SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:n=>S[n]})},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperties:o=>Object.assign(props,o),deleteProperty:k=>delete props[k]})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(_,s)=>[...createHash('sha256').update(s).digest()]},ContentService:{MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>t})}};
+  const G=new Function(...Object.keys(g),src+'\nreturn{doPost}')(...Object.values(g)),ask=b=>JSON.parse(G.doPost({postData:{contents:JSON.stringify({no:'20305',name:'박하윤',birth:b})}}));
+  assert.deepEqual(ask('120512'),{ok:true,no:'20305',name:'박하윤',cls:'5',num:'9',school:'2학년 3반 5번'});for(let i=0;i<5;i++)assert.equal(ask('120101').why,'none');assert.equal(ask('120512').why,'locked');});

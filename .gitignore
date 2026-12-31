@@ -42,3 +42,11 @@
 !grade2/guide/
 !grade2/guide/index.html
 !test/up.test.mjs
+!grade3/
+!grade3/index.html
+!grade3/lookup/
+!grade3/lookup/index.html
+!grade3/lookup/config.json
+!grade3/guide/
+!grade3/guide/index.html
+!test/up3.test.mjs
