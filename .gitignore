@@ -50,3 +50,4 @@
 !grade3/guide/
 !grade3/guide/index.html
 !test/up3.test.mjs
+!test/hue.test.mjs
